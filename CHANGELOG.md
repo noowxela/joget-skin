@@ -4,6 +4,16 @@ Joget Skin 的用户可见变更，按版本从新到旧排列。日期为马来
 
 1.4.1 起可在 [GitHub Pages](https://noowxela.github.io/joget-skin/) 查看本页，也可直接阅读仓库里的这份文件。
 
+## 1.4.5 — 2026-12-03
+
+### 新增
+- **Chrome / Edge 版**：同一份源码用 `npm run build:chrome` 生成，在 `chrome://extensions` 打开开发者模式后「加载已解压的扩展程序」安装。Chrome 版不会自动更新。详见 docs/19-chrome.md。
+- App Composer 顶部的插件提示（缺少插件 `missingplugin`、需要更新 `updateplugin`）默认隐藏，和 Canvas Controls 一样：在「Joget Skin ▾」菜单里可以再显示，显示时每条右上角有 × 可以关掉，选择会记住。关掉皮肤恢复 Joget 原样。
+- 工具栏弹窗：如果浏览器没有给扩展「访问 Joget 网站」的权限（打开 Joget 页面时皮肤不出现，要先点一下扩展按钮才加载），弹窗最上方会提示，并有「一直允许（所有 Joget 网站）」按钮。
+
+### 修复
+- 保存提示音有时不响：Process Builder（网址 `.../process/builder`）以前完全不响；从 App Composer 点进 Form / List / UI Builder（Joget 不刷新页面）也不响。现在都会响，保存失败仍然不响。
+
 ## 1.4.4 — 2026-11-22
 
 ### 新增

@@ -138,11 +138,12 @@ test("CLI --check-only and --require-version, and writes files", () => {
   fs.rmSync(dir, { recursive: true, force: true });
 });
 
-test("repo CHANGELOG.md parses and includes 1.4.1 through 1.0.0", () => {
+test("repo CHANGELOG.md parses; newest entry is the manifest version; includes 1.4.1 through 1.0.0", () => {
   const md = fs.readFileSync(path.join(ROOT, "CHANGELOG.md"), "utf8");
   const doc = parseChangelog(md);
   const versions = doc.versions.map((v) => v.version);
-  assert(versions[0] === "1.4.1", "newest should be 1.4.1, got " + versions[0]);
+  const current = JSON.parse(fs.readFileSync(path.join(ROOT, "manifest.json"), "utf8")).version;
+  assert(versions[0] === current, "newest should be " + current + " (manifest.json), got " + versions[0]);
   assert(versions.includes("1.4.0") && versions.includes("1.3.10") && versions.includes("1.1.0") && versions.includes("1.0.0"), versions.join(","));
   assertHasVersion(doc, "1.4.1");
   const html = renderIndex(doc, { latestVersion: "1.4.1" });
