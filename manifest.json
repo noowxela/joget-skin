@@ -91,7 +91,7 @@
     },
     {
       "matches": [
-        "*://*/jw/web/console/app/*/builder/*"
+        "*://*/jw/web/console/app/*/builder*"
       ],
       "js": [
         "compat.js",

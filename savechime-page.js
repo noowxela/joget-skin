@@ -14,13 +14,19 @@
   if (window !== window.top || window.__jskinSaveChimePageLoaded) {
     return;
   }
-  if (!/\/web\/console\/app\/[^/]+\/[^/]+\/[^/]+\/builder\//.test(location.pathname)) {
-    return;
-  }
   window.__jskinSaveChimePageLoaded = true;
 
+  // Checked at save time, not at load: Joget switches from App Composer (/builders) into a
+  // builder without reloading, and Process Builder's URL is .../process/builder (no id).
+  const BUILDER_RE = /\/web\/console\/app\/[^/]+\/[^/]+\/[^/]+\/builder(?:\/|$)/;
+  const onBuilder = () => BUILDER_RE.test(location.pathname);
+
   const EVENT = "jskin:save-result";
-  const send = (result) => document.dispatchEvent(new CustomEvent(EVENT, { detail: result }));
+  const send = (result) => {
+    if (onBuilder()) {
+      document.dispatchEvent(new CustomEvent(EVENT, { detail: result }));
+    }
+  };
 
   function hook() {
     const $ = window.jQuery;
@@ -53,6 +59,6 @@
         clearInterval(retry);
       }
     }, 500);
-    setTimeout(() => clearInterval(retry), 15000);
+    // no time limit: after SPA navigation from App Composer, CustomBuilder appears later
   }
 })();

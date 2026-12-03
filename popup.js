@@ -328,3 +328,42 @@ soundSelect.addEventListener("change", () => {
 
 previewBtn.addEventListener("click", preview);
 checkBtn.addEventListener("click", () => checkForUpdate(false));
+
+/* ---------- host permission (Firefox MV3 may leave it off) ----------
+ * Without it the content scripts are not injected when a Joget page opens; clicking the
+ * toolbar button only grants access to that one tab. Offer a one-click permanent grant. */
+const permBox = document.getElementById("perm-box");
+const permBtn = document.getElementById("perm-grant");
+const HOST_ORIGINS = browser.runtime.getManifest().host_permissions || [];
+
+async function hasHostAccess() {
+  try {
+    if (!browser.permissions || !HOST_ORIGINS.length) {
+      return true;
+    }
+    return await browser.permissions.contains({ origins: HOST_ORIGINS });
+  } catch (e) {
+    return true; // can't tell: don't nag
+  }
+}
+
+async function syncPermBox() {
+  permBox.classList.toggle("show", !(await hasHostAccess()));
+}
+
+permBtn.addEventListener("click", () => {
+  // request() must run synchronously inside the click (user gesture)
+  browser.permissions.request({ origins: HOST_ORIGINS }).then(
+    (granted) => {
+      syncPermBox();
+      if (granted && browser.tabs && browser.tabs.reload) {
+        browser.tabs.reload().catch(() => {});
+      }
+    },
+    () => syncPermBox()
+  );
+});
+if (browser.permissions && browser.permissions.onAdded) {
+  browser.permissions.onAdded.addListener(syncPermBox);
+}
+syncPermBox();
