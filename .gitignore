@@ -3,3 +3,4 @@ web-ext-artifacts/
 .env
 node_modules/
 .amo-upload-uuid
+dist/

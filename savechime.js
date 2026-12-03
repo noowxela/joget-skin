@@ -238,7 +238,22 @@
       return false;
     }
   }
-  if (!hookAjax()) {
+  // Chrome: no wrappedJSObject. savechime-page.js (MAIN world) hooks jQuery and reports here.
+  document.addEventListener("jskin:save-result", (e) => {
+    const result = e && e.detail;
+    if (result === "ok") {
+      if (active()) {
+        play("save response");
+      }
+    } else if (result === "fail-server" || result === "fail-http") {
+      armedAt = 0;
+      log(result === "fail-http" ? "save failed (HTTP) — no sound" : "save failed (server) — no sound");
+    }
+  });
+
+  if (typeof window.wrappedJSObject === "undefined") {
+    log("no wrappedJSObject — using page hook event");
+  } else if (!hookAjax()) {
     const retry = setInterval(() => {
       if (hookAjax()) {
         clearInterval(retry);

@@ -47,6 +47,7 @@
         "*://*/jw/web/embed/userview/*"
       ],
       "js": [
+        "compat.js",
         "content.js"
       ],
       "run_at": "document_start",
@@ -82,6 +83,7 @@
         "*://*/jw/web/console/app/*/builder*"
       ],
       "js": [
+        "compat.js",
         "composer.js"
       ],
       "run_at": "document_idle",
@@ -92,6 +94,7 @@
         "*://*/jw/web/console/app/*/builder/*"
       ],
       "js": [
+        "compat.js",
         "chime-sound.js",
         "savechime.js"
       ],
@@ -103,6 +106,7 @@
         "*://*/jw/web/console/app/*/builder*"
       ],
       "js": [
+        "compat.js",
         "toolmenu.js",
         "hotkeys.js",
         "propcollapse.js",

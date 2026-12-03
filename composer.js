@@ -456,7 +456,7 @@
     n.setAttribute("role", "status");
     n.textContent =
       "Joget Skin：检测到浏览器里同时装了两个 Joget Skin（可能有旧版本），为免互相打架已停用其中一个。" +
-      "请到 about:addons 和 about:debugging 删掉旧的那个，然后刷新页面。";
+      "请到扩展管理页（Firefox：about:addons 和 about:debugging；Chrome：chrome://extensions）删掉旧的那个，然后刷新页面。";
     const x = document.createElement("button");
     x.type = "button";
     x.textContent = "×";
