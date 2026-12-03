@@ -22,6 +22,7 @@ Firefox MV3 扩展（gecko id `joget-skin@alexwoon`），给 Joget DX 9 的 Buil
 | `canvasctl.js` | Process Builder 的 Canvas Controls 显示/隐藏（只在 `.../process/builder` 显示按钮） | document_idle |
 | `popup.html` / `popup.js` | 工具栏弹窗 | — |
 | `toolmenu.js` | Builder 工具栏「Joget Skin」菜单 | document_idle |
+| `pluginalerts.js` | App Composer 等有工具栏的页面：隐藏 / 显示插件提示（见 [20](20-plugin-alerts.md)） | document_idle |
 | `compat.js` | 每组内容脚本和弹窗里最先加载：Chrome 下把 `browser` 指向 `chrome`（见 [19](19-chrome.md)） | 同所在那组 |
 | `savechime-page.js` | 只在 Chrome 版：builder 页面 MAIN world，替代 `wrappedJSObject` 挂保存响应 | document_idle |
 
@@ -47,6 +48,7 @@ Firefox MV3 扩展（gecko id `joget-skin@alexwoon`），给 Joget DX 9 的 Buil
 17. [隐藏 / 显示 Canvas Controls](17-canvas-controls.md)
 18. [工具栏「Joget Skin」菜单](18-tool-menu.md)
 19. [Chrome 版本](19-chrome.md)
+20. [隐藏 / 显示插件提示（missingplugin / updateplugin）](20-plugin-alerts.md)
 
 更新日志（用户可见变更，按版本排列）在仓库根目录的 [CHANGELOG.md](../CHANGELOG.md)，发布后显示在 [GitHub Pages](https://noowxela.github.io/joget-skin/)。
 

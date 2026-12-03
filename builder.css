@@ -807,6 +807,38 @@ html.joget-skin #pbuilder-controls-indicator #jskin-cc-x:hover {
   color: #fecaca;
 }
 
+/* ---------- v1.4.5 plugin warning banners (pluginalerts.js) ---------- */
+/* Joget's .missingplugin / .updateplugin banners have no close button. Hidden by default,
+   only on pages with the builder toolbar (where the "Joget Skin" menu can show them again). */
+html.joget-skin:not(.jskin-pa-on):has(#builderToolbar) .alert.missingplugin,
+html.joget-skin:not(.jskin-pa-on):has(#builderToolbar) .alert.updateplugin {
+  display: none !important;
+}
+html.joget-skin.jskin-pa-on .alert.missingplugin,
+html.joget-skin.jskin-pa-on .alert.updateplugin {
+  position: relative;
+  padding-right: 36px;
+}
+html.joget-skin .alert .jskin-pa-x {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 2px 6px;
+  opacity: 0.7;
+}
+html.joget-skin .alert .jskin-pa-x:hover {
+  opacity: 1;
+}
+html.joget-skin #jskin-pa-group .btn i {
+  pointer-events: none;
+}
+
 /* ---------- v1.4.3 toolbar menu (toolmenu.js) ---------- */
 html.joget-skin #jskin-tool-btn {
   display: inline-flex;

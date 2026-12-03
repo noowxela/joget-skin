@@ -113,7 +113,8 @@
         "edgetoggles.js",
         "pcopy-content.js",
         "ucopy-content.js",
-        "canvasctl.js"
+        "canvasctl.js",
+        "pluginalerts.js"
       ],
       "run_at": "document_idle",
       "all_frames": false
