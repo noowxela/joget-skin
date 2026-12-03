@@ -16,12 +16,18 @@
 
 临时从源码文件夹加载（`about:debugging` → 「临时载入附加组件」）适合开发，**不会**自动更新，Firefox 重启后也要重新加载。
 
+## Chrome / Edge 版
+
+同一份源码可以生成 Chrome 版：`npm run build:chrome`，输出 `dist/chrome/` 和 `web-ext-artifacts/joget-skin-chrome-<ver>.zip`。在 `chrome://extensions` 打开「开发者模式」→「加载已解压的扩展程序」选解压后的文件夹。Chrome 版不会自动更新。详见 [docs/19-chrome.md](docs/19-chrome.md)。
+
 ## 开发
 
 ```bash
 npm run -s lint
 node tests/updates-json.test.mjs          # 更新清单生成器，不需要 Joget
 node tests/pages.test.mjs                 # GitHub Pages / 更新日志生成器，不需要 Joget
+node tests/chrome-build.test.mjs          # Chrome 版 manifest 生成，不需要 Joget
+npm run build:chrome                      # 生成 Chrome 版
 node tests/run.mjs <关键词>               # 针对本机 Joget 的功能测试，见 tests/README.md
 ./release.sh --dry-run                    # 演练发版，不访问 AMO / GitHub
 ```

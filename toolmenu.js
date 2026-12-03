@@ -1,6 +1,6 @@
 /**
  * Joget Skin — single toolbar menu that gathers process / UI copy, Canvas
- * Controls, and hotkeys (v1.4.3). Loaded on builder* (including /builders).
+ * Controls, plugin warning banners (v1.4.5), and hotkeys (v1.4.3). Loaded on builder* (including /builders).
  * The dropdown is portaled to document.body so #top-panel { overflow: hidden }
  * cannot clip it. Existing button ids stay the same; this file only hosts them.
  */
@@ -18,7 +18,7 @@
   const BTN_ID = "jskin-tool-btn";
   const MENU_ID = "jskin-tool-menu";
   const OTHERS_GROUP_ID = "jskin-others-group";
-  const MENU_ORDER = ["jskin-cc-group", "jskin-hotkeys-group", "jskin-pcopy-group", "jskin-ucopy-group"];
+  const MENU_ORDER = ["jskin-cc-group", "jskin-pa-group", "jskin-hotkeys-group", "jskin-pcopy-group", "jskin-ucopy-group"];
   const CLOSE_MS = 200;
 
   let closeTimer = null;

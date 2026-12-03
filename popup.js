@@ -6,7 +6,9 @@ const CHECKED_AT_KEY = "jogetSkinUpdateCheckedAt";
 const UPDATE_URL = "https://noowxela.github.io/joget-skin/updates.json";
 const CHANGELOG_URL = "https://noowxela.github.io/joget-skin/changelog.html";
 const ADDON_ID_FALLBACK = "joget-skin@alexwoon";
+const RELEASES_URL = "https://github.com/noowxela/joget-skin/releases/latest";
 const DAY_MS = 24 * 60 * 60 * 1000;
+const IS_CHROME = globalThis.JogetSkinIsChrome === true; // set by compat.js
 
 const checkbox = document.getElementById("toggle");
 const themeSelect = document.getElementById("theme");
@@ -167,7 +169,11 @@ function showNewer(info) {
 
 async function maybeDevHint(force) {
   if (force || await isDevInstall()) {
-    setHint("从 about:debugging 临时加载的扩展不会自动更新，请安装签名 xpi。");
+    setHint(
+      IS_CHROME
+        ? "Chrome 版是「加载已解压的扩展程序」安装的，不会自动更新。"
+        : "从 about:debugging 临时加载的扩展不会自动更新，请安装签名 xpi。"
+    );
     return true;
   }
   return false;
@@ -176,6 +182,18 @@ async function maybeDevHint(force) {
 async function applyUpdate() {
   const info = latestInfo;
   setHint("");
+  if (IS_CHROME) {
+    // Unpacked Chrome install: no update_url, requestUpdateCheck would only say no_update.
+    clearStatus();
+    addStatusText("下载新的 Chrome 版 zip，解压覆盖原来的文件夹，再到 chrome://extensions 点「重新加载」。");
+    addActions([
+      actionButton("update-download", "打开下载页", () => browser.tabs.create({ url: RELEASES_URL })),
+      actionButton("update-extensions", "打开扩展管理页", () =>
+        browser.tabs.create({ url: "chrome://extensions/?id=" + browser.runtime.id })
+      ),
+    ]);
+    return;
+  }
   if (await maybeDevHint()) {
     return;
   }
@@ -310,3 +328,42 @@ soundSelect.addEventListener("change", () => {
 
 previewBtn.addEventListener("click", preview);
 checkBtn.addEventListener("click", () => checkForUpdate(false));
+
+/* ---------- host permission (Firefox MV3 may leave it off) ----------
+ * Without it the content scripts are not injected when a Joget page opens; clicking the
+ * toolbar button only grants access to that one tab. Offer a one-click permanent grant. */
+const permBox = document.getElementById("perm-box");
+const permBtn = document.getElementById("perm-grant");
+const HOST_ORIGINS = browser.runtime.getManifest().host_permissions || [];
+
+async function hasHostAccess() {
+  try {
+    if (!browser.permissions || !HOST_ORIGINS.length) {
+      return true;
+    }
+    return await browser.permissions.contains({ origins: HOST_ORIGINS });
+  } catch (e) {
+    return true; // can't tell: don't nag
+  }
+}
+
+async function syncPermBox() {
+  permBox.classList.toggle("show", !(await hasHostAccess()));
+}
+
+permBtn.addEventListener("click", () => {
+  // request() must run synchronously inside the click (user gesture)
+  browser.permissions.request({ origins: HOST_ORIGINS }).then(
+    (granted) => {
+      syncPermBox();
+      if (granted && browser.tabs && browser.tabs.reload) {
+        browser.tabs.reload().catch(() => {});
+      }
+    },
+    () => syncPermBox()
+  );
+});
+if (browser.permissions && browser.permissions.onAdded) {
+  browser.permissions.onAdded.addListener(syncPermBox);
+}
+syncPermBox();

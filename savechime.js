@@ -1,6 +1,7 @@
 /**
  * Joget Skin — save chime (content script, top frame of builder pages; needs chime-sound.js).
- * Pages: /jw/web/console/app/{appId}/{version}/{form|datalist|userview|process|...}/builder/{id}
+ * Pages: /jw/web/console/app/{appId}/{version}/{form|datalist|userview|...}/builder/{id} and .../process/builder.
+ * Loaded on every builder* page (incl. App Composer /builders) because Joget navigates between them without reloading.
  *
  * Detection (fastest first, deduped per save):
  *  1. jQuery "ajaxSuccess" for CustomBuilder.saveUrl with response {success:true}
@@ -23,10 +24,12 @@
   if (window !== window.top || window.__jskinSaveChimeLoaded) {
     return;
   }
-  if (!/\/web\/console\/app\/[^/]+\/[^/]+\/[^/]+\/builder\//.test(location.pathname)) {
-    return;
-  }
   window.__jskinSaveChimeLoaded = true;
+
+  // Checked at save time, not at load: Joget switches from App Composer (/builders) into a
+  // builder without reloading, and Process Builder's URL is .../process/builder (no id).
+  const BUILDER_RE = /\/web\/console\/app\/[^/]+\/[^/]+\/[^/]+\/builder(?:\/|$)/;
+  const onBuilder = () => BUILDER_RE.test(location.pathname);
 
   const Chime = globalThis.JogetSkinChime;
   const KEY = "jogetSkinSaveChime";
@@ -44,7 +47,7 @@
   let wavFor = null;
 
   const log = (...a) => console.debug("[joget-skin] chime:", ...a);
-  const active = () => enabled && document.documentElement.classList.contains("joget-skin");
+  const active = () => enabled && onBuilder() && document.documentElement.classList.contains("joget-skin");
 
   function audio() {
     if (!ctx) {
@@ -238,13 +241,28 @@
       return false;
     }
   }
-  if (!hookAjax()) {
+  // Chrome: no wrappedJSObject. savechime-page.js (MAIN world) hooks jQuery and reports here.
+  document.addEventListener("jskin:save-result", (e) => {
+    const result = e && e.detail;
+    if (result === "ok") {
+      if (active()) {
+        play("save response");
+      }
+    } else if (result === "fail-server" || result === "fail-http") {
+      armedAt = 0;
+      log(result === "fail-http" ? "save failed (HTTP) — no sound" : "save failed (server) — no sound");
+    }
+  });
+
+  if (typeof window.wrappedJSObject === "undefined") {
+    log("no wrappedJSObject — using page hook event");
+  } else if (!hookAjax()) {
     const retry = setInterval(() => {
       if (hookAjax()) {
         clearInterval(retry);
       }
     }, 500);
-    setTimeout(() => clearInterval(retry), 15000);
+    // no time limit: after SPA navigation from App Composer, CustomBuilder appears later
   }
 
   // 2. fallback: Joget's success toast / save spinner (also arms when save starts without our gesture)
