@@ -1,7 +1,7 @@
-# Joget Skin v1.4.1 文档索引
+# Joget Skin 文档索引
 
 Firefox MV3 扩展（gecko id `joget-skin@alexwoon`），给 Joget DX 9 的 Builder 和 userview 做整理、布局和可选主题。
-每个功能一份文档，写清楚：做什么、文件和行号、存储键、依赖 Joget 的哪些东西（附 Joget 源码出处）、容易坏的地方、坏了怎么查。
+每个功能一份文档，写清楚：做什么、涉及的文件和函数、存储键、依赖 Joget 的哪些东西（附 Joget 源码出处）、容易坏的地方、坏了怎么查。
 
 ## 兼容性
 - 只在 **Joget DX Enterprise 9.1.2**（本机 Docker，`http://localhost:8080/jw`，构建 9.1.2.2 / ee559cd）上测过。

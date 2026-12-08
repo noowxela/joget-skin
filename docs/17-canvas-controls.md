@@ -12,12 +12,7 @@ Process Builder 右下角有一块 Joget 自带的「Canvas Controls」提示（
 - Joget 可以不刷新就切 Builder，所以脚本跟 hotkeys.js 一样注入在 `builder*`，离开 Process Builder 就摘掉按钮。
 
 ## 文件
-| 文件 | 作用 |
-|---|---|
-| `canvasctl.js` | 内容脚本（只顶层）。按钮、localStorage、给面板加 ×、给 `<html>` 加/去掉 `jskin-cc-on` |
-| `builder.css` | `html.joget-skin:not(.jskin-cc-on) #pbuilder-controls-indicator { display: none !important }`，以及 × 的样式 |
-
-`manifest.json` 把 `canvasctl.js` 和 hotkeys / pcopy / ucopy 放在同一条 `content_scripts`（`/jw/web/console/app/*/builder*`）。
+`canvasctl.js`（按钮、localStorage、给面板加 ×、切换 `<html>` 上的 `jskin-cc-on`）和 `builder.css`（`html.joget-skin:not(.jskin-cc-on) #pbuilder-controls-indicator { display: none !important }` 及 × 样式）。`manifest.json` 把 `canvasctl.js` 和 hotkeys / pcopy / ucopy 放在同一条 `builder*` `content_scripts`。
 
 ## 存储
 | 键 | 位置 | 含义 |
@@ -29,14 +24,14 @@ Process Builder 右下角有一块 Joget 自带的「Canvas Controls」提示（
 ## 依赖的 Joget DOM / JS（DX 9.1.2）
 | 我们用的 | 来自 |
 |---|---|
-| `#pbuilder-controls-indicator` 及其子节点 `#pbuilder-controls-header` / `#pbuilder-controls-body` / `#pbuilder-controls-close` / `#pbuilder-controls-open` | `pbuilder/js/pbuilder.js`「Simple controls indicator」IIFE（约 2158–2188 行），标题文案 `pbuilder.canvas.tooltip.header`（英文是 “Canvas Controls”） |
-| class `hidden` 只收起正文和关闭钮、仍显示一条带向上箭头的小条 | 同上；样式在 `pbuilder/css/pbuilder.css` 约 22–82 行 |
+| `#pbuilder-controls-indicator` 及其子节点 `#pbuilder-controls-header` / `#pbuilder-controls-body` / `#pbuilder-controls-close` / `#pbuilder-controls-open` | `pbuilder/js/pbuilder.js:2158-2188`（「Simple controls indicator」IIFE），标题文案 `pbuilder.canvas.tooltip.header`（英文是 “Canvas Controls”） |
+| class `hidden` 只收起正文和关闭钮、仍显示一条带向上箭头的小条 | 同上；样式在 `pbuilder/css/pbuilder.css:22-82` |
 | `#builderToolbar .advanced-tools-toogle` 作为工具栏锚点 | 与 composer.js / hotkeys.js / pcopy 相同 |
 
-面板是 `document.body.appendChild` 上去的，在 Process Builder 初始化偏后才出现。脚本用 `MutationObserver` 等它出现后再挂 ×。离开 `/process/` 时 Joget 会把这个节点删掉（`pbuilder.js` 约 2185–2187 行）。
+面板是 `document.body.appendChild` 上去的，在 Process Builder 初始化偏后才出现。脚本用 `MutationObserver` 等它出现后再挂 ×。离开 `/process/` 时 Joget 会把这个节点删掉（`pbuilder.js:2185-2187`）。
 
 ## 测试
-`node tests/run.mjs "canvas controls"`：默认隐藏、工具栏按钮可开关且写入 localStorage、× 可关掉、皮肤关掉后面板按 Joget 原样出现、Form Builder 上没有按钮。
+`node tests/run.mjs "canvas controls"`（需要 Joget）。
 
 ## 排查
 - 按钮没出现：`<html>` 有没有 `joget-skin`；路径是不是 `.../process/builder`；工具栏里有没有 `.advanced-tools-toogle`。

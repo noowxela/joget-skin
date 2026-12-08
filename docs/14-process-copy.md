@@ -8,19 +8,11 @@
 适合把远端 Joget 上的某一个流程搬到本机 app，而不用导出 / 导入整个 app。远端只需要读（导出），写只发生在你自己按 Save 的那个设计器。
 
 ## 文件
-| 文件 | 作用 |
-|---|---|
-| `pcopy-content.js` | 内容脚本（只顶层）。按钮、文件选择、确认框、下载。注入 `pcopy-page.js`，用 `window.postMessage` 跟它说话 |
-| `pcopy-page.js` | 用 `<script src>` 注入到页面里（`manifest.json` → `web_accessible_resources`），直接调用 Joget 的 `ProcessBuilder` / `CustomBuilder`。不用 `wrappedJSObject` |
-| `builder.css` 末尾 | 按钮、确认框、提示条的样式（都在 `html.joget-skin` 之下） |
+- `pcopy-content.js`：内容脚本（只顶层），负责按钮、文件选择、确认框、下载；注入 `pcopy-page.js` 并用 `window.postMessage` 跟它说话（两边只收同源、`e.source === window` 的消息；先 `ping` 到页面脚本回应再发命令，保证 `apply` 只发一次）。
+- `pcopy-page.js`：用 `<script src>` 注入页面（`web_accessible_resources`），直接调用 Joget 的 `ProcessBuilder` / `CustomBuilder`，不用 `wrappedJSObject`。
+- 样式在 `builder.css` 末尾。
 
-`pcopy-content.js` 跟 hotkeys.js 一样注入在 `/jw/web/console/app/*/builder*`（Joget 可以不刷新就切 Builder），但只在路径是 `.../process/builder` 时显示按钮。皮肤关掉（`<html>` 没有 `joget-skin`）时按钮移除。
-
-### 消息通道
-- 内容脚本 → 页面：`{ source: "jskin-pcopy-content", id, cmd: "ping" | "export" | "check" | "apply", text? }`
-- 页面 → 内容脚本：`{ source: "jskin-pcopy-page", id, ok, error?, ... }`
-- 都是 JSON 字符串；两边只收 `e.source === window` 且 `e.origin === location.origin` 的消息。
-- 内容脚本先发 `ping`（幂等）直到页面脚本回应，再发真正的命令，保证 `apply` 只发一次。
+`pcopy-content.js` 跟 `hotkeys.js` 一样注入在 `/jw/web/console/app/*/builder*`（Joget 可以不刷新就切 Builder），但只在路径是 `.../process/builder` 时显示按钮。
 
 ## 文件格式（v1）
 ```json
@@ -49,11 +41,11 @@
    - 流程 id 撞名时：`id + "_" + ++count`，从 `_2` 开始（pbuilder.js:4477-4486），名称后面加 `get_cbuilder_msg("pbuilder.label.copy")`，即 “(Copy)”。不撞名就保持原 id 和名称。
    - 参与者 id 在本地已有时：以流程 id 开头 → 换成新流程 id 开头；否则 `新流程id + "_" + 原id`（pbuilder.js:4528-4532）。仍撞名再加 `_2`、`_3`。
    - 跟 cloneProcess 一样改：`JaWE_GRAPH_WORKFLOW_PARTICIPANT_ORDER`、`JaWE_GRAPH_START_OF_WORKFLOW` / `END_OF_WORKFLOW` 里的 `JaWE_GRAPH_PARTICIPANT_ID=`、每个活动的 `Performer` 和 `JaWE_GRAPH_PARTICIPANT_ID`。活动 id 不变。
-4. **依赖检查（只读）**：表单对照 `ProcessBuilder.availableForms`（`getForms`，pbuilder.js:7348，就是 `/web/json/console/app/<app>/<ver>/forms/options`）；插件对照 `GET /web/property/json/getElements?classname=org.joget.plugin.base.Plugin`（本机 352 个）。
+4. **依赖检查（只读）**：表单对照 `ProcessBuilder.availableForms`（`getForms`，pbuilder.js:7348，就是 `/web/json/console/app/<app>/<ver>/forms/options`）；插件对照 `GET /web/property/json/getElements?classname=org.joget.plugin.base.Plugin`。
 5. **提醒**（只提醒，不自动改）：子流程（`Implementation.SubFlow`，pbuilder.js:3280）以及本地有没有那个流程；插件属性里名字带 participant、值还是改名前参与者 id 的（例如 EmailTool 的 `toParticipantId`，Joget 自带的 Clone 也不改它）；本地和文件里都没有的 Application；导出时远端有未保存修改。
 6. **确认框**列出：新 id / 名称、参与者改名、缺少的表单、没装的插件、要重新填的敏感字段、提醒。
 7. **追加**：参与者加进 `Package.Participants`；缺的 Application 加进 `Package.Applications`；流程加进 `Package.WorkflowProcesses`；三张表写成 `新流程id::…`。没有 `processStartWhiteList` 时补 `{type:"role", value:"adminUser"}`（跟 cloneProcess 一样，pbuilder.js:4594-4600）。**不调用 `updateJsonFromXpdl`**，别的流程的数据不动。
-8. **刷新**：跟 cloneProcess 最后 4 行一样（pbuilder.js:4620-4624）：`CustomBuilder.update()` → `ProcessBuilder.updateProcessSelector()` → `CustomBuilder.Builder.triggerChange()` → `location.hash = 新id`。新流程出现在下拉菜单并被打开。
+8. **刷新**：跟 cloneProcess 最后几行一样（pbuilder.js:4620-4624）：`CustomBuilder.update()` → `ProcessBuilder.updateProcessSelector()` → `CustomBuilder.Builder.triggerChange()` → `location.hash = 新id`。新流程出现在下拉菜单并被打开。
 9. **不保存**。Save 走 Joget 原来的保存流程（保存提示音照常）。
 
 ## 依赖（Joget DX 9.1.2 源码）
@@ -80,17 +72,11 @@
 - `CustomBuilder.data` 的结构没有公开文档；Joget 升级后先跑测试（结构对不上时导入会停下，不硬写）。
 
 ## 测试
-`node tests/run.mjs "process copy"`（4 个）：
-1. 按钮只在 Process Builder、在快捷键按钮后面；导出的包和设计器数据逐项一致（去前缀）；假的 username/password 被清空、`#envVariable.x#` 保留；导出不改设计器数据；Form Builder 上没有按钮。
-2. 导入到同一个 app → `process1_2`、“(Copy)”；表单 / 插件绑定 1:1 改 key；原有流程（除布局外）和原有绑定不变；没有自动保存；并在另一个页面跑 Joget 自带的 `cloneProcess`，对比：原流程完全一致、新流程（除布局外）一致、参与者 id 和三张表的 key 一致、表单和参与者绑定一致。有效的 app 不会出现「设计无效」提示。
-3. 模拟别的 app 的包（缺表单、缺插件、子流程、敏感字段、参与者改名）→ 确认框都列出来；取消不改数据；错误文件只显示错误、不改数据；皮肤关掉按钮消失。
-4. 在内存里先 `addProcess()` 造一个空流程（和新建 app 打开 Process Builder 时自动生成的 stub 一样）→ 导入确认框列出「按 Save 会被拒绝」及空流程 id；导入后弹出同样的说明；点 Save（请求不会发出）会出现「无法保存：Design is invalid」对话框，点名那个空流程。关页面即丢掉，不写服务器。
-
-测试不真正提交 Save。真实保存在 v1.4.0 开发时手动验证过：新建临时 app（复制自 crm）→ 从 crm 导出 process1 → 导入 → Save 成功 → 重新打开后 `process1_2`、参与者和三张表都在 → 删除临时 app。
+`node tests/run.mjs "process copy"`（4 个，需要 Joget；用例见 `tests/run.mjs`）。覆盖：导出内容、同 app 导入并和 Joget 自带 `cloneProcess` 逐项对比、模拟别 app 的包（缺表单 / 插件 / 子流程 / 敏感字段）、空流程触发 Design is invalid 的说明。测试不点真正的 Save；v1.4.0 开发时手动验证过一次真实保存（新建临时 app → 导出 → 导入 → Save → 重开确认 → 删除临时 app）。
 
 ## 「Design is invalid」
 
-Joget 点 Save 时会跑 `ProcessBuilder.beforeSaveValidation` → `ProcessBuilder.validate()`（`pbuilder.js` 6439–6610）。它检查 **这个 app 里的全部流程**，不只是当前打开的那个。任意一个不合格，toast 就只显示「Design is invalid」，保存请求不会发出。画布上的红色 `invalidNodeMessage` 也只画在当前流程的节点上；空流程没有节点，所以看起来像「导入的流程有问题，但不知道错在哪」。
+Joget 点 Save 时会跑 `ProcessBuilder.beforeSaveValidation` → `ProcessBuilder.validate()`（`pbuilder.js:6439-6610`）。它检查 **这个 app 里的全部流程**，不只是当前打开的那个。任意一个不合格，toast 就只显示「Design is invalid」，保存请求不会发出。画布上的红色 `invalidNodeMessage` 也只画在当前流程的节点上；空流程没有节点，所以看起来像「导入的流程有问题，但不知道错在哪」。
 
 检查项（和 Joget 一致）：
 - 流程至少有一个活动节点；必须恰好有一个开始节点（`JaWE_GRAPH_START_OF_WORKFLOW`）

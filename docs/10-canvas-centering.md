@@ -9,7 +9,7 @@
   - 属性面板浮动打开（`max-property-editor`，Joget 的面板 `right: 40px`）：`40px + --builder-right-panel-width`
   - 属性面板停靠：`--builder-right-panel-width`
 
-**文件**：`builder.css` 250-286 行（说明在 204-219 行的 c 段）。
+**文件**：`builder.css` 里的画布居中规则（注释里的 c 段有说明）。
 
 **实测（1440×900，crm 演示 app）**
 | 情况 | Joget 原样 | 加皮肤 |

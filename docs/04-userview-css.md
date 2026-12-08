@@ -1,6 +1,6 @@
 # 4. userview.css
 
-**做什么**：运行中的 app（userview）只做一件事：隐藏页脚 “Powered by Joget” 文字 `footer #footer-message`（`userview.css` 17-20 行）。22-27 行是以后放布局改动的占位说明。
+**做什么**：运行中的 app（userview）只做一件事：隐藏页脚 “Powered by Joget” 文字 `footer #footer-message`（`userview.css`）。
 
 **注入**：`/jw/web/userview/*`、`/jw/web/embed/userview/*`。
 

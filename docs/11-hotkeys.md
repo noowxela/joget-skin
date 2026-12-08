@@ -2,7 +2,7 @@
 
 **做什么**：在工具栏 Advanced Tools 右边加一个键盘图标按钮（App Composer 上排在「显示其他 Builder」后面），点开显示 Joget 自带的全部 Builder 快捷键。按 Esc、点外面、点进画布都会关闭。Mac 上显示 ⌘。
 
-**文件**：`hotkeys.js`（288 行）：清单 `GROUPS` 34-77，面板 `buildPanel()` 97-139，开关 `openPanel()/closePanel()` 180-209（画布 iframe 点击 `frameDocs()` 165-178），按钮 `ensureButton()` 211-253，观察器 272-287。样式 `builder.css` 287-383 行。
+**文件**：`hotkeys.js`：清单 `GROUPS`，面板 `buildPanel()`，开关 `openPanel()/closePanel()`（画布 iframe 点击走 `frameDocs()`），按钮 `ensureButton()`。样式在 `builder.css` 的快捷键面板一节。
 
 **快捷键清单和出处（Joget 9.1.2）**
 | 快捷键 | 作用 | 出处 |
@@ -24,7 +24,7 @@
 | Tab / Shift+Tab | 代码编辑器缩进 | `codemirror6.js:261` |
 
 说明：
-- 快捷键由 `CustomBuilder.initBuilderActions()` 用 jQuery.hotkeys 绑定（`builder/builder.js:981-1041`），同时绑在主页面和画布 iframe 上；`filterInputAcceptingElements/filterTextInputs = false`（986-987 行），所以在输入框里也生效。
+- 快捷键由 `CustomBuilder.initBuilderActions()` 用 jQuery.hotkeys 绑定（`builder/builder.js:981-1041`），同时绑在主页面和画布 iframe 上；`filterInputAcceptingElements/filterTextInputs = false`（同一函数内，`builder/builder.js:986-987`），所以在输入框里也生效。
 - ⌘ 当 Ctrl：`builder/jquery.hotkeys.js:169-170`。它把修饰键拼成 `shift+ctrl+z`，和绑定的 `ctrl+shift+z` 对不上，所以 ⌘⇧Z 不能重做。
 - 没列入：`fbuilder/dbuilder/ubuilder.properties` 里的 “Redo (Ctrl+Y)”、“Preview (Ctrl+P)” 是旧版 `js/cbuilder.core.js:144-170` 的，DX9 的 `base.jsp` 不加载它。Process Builder 的 LogicFlow 没有开 keyboard 插件（`pbuilder.js:240-265`）。
 
@@ -44,7 +44,7 @@
 - 清单是写死的；Joget 升级加了新快捷键要手动更新 `GROUPS`（重新 grep `data-cbuilder-shortcut`、`keydown`）。
 - 面板打开时会拦截 Esc（只拦这一次，用来关闭面板，防止 Joget 同时关掉属性面板）；面板关着时不监听任何按键。
 
-**排查**：按钮不见 → `document.querySelector("#builderToolbar .advanced-tools-toogle")`；URL 是否匹配 `PAGE_RE`（28 行）。
+**排查**：按钮不见 → `document.querySelector("#builderToolbar .advanced-tools-toogle")`；URL 是否匹配 `hotkeys.js` 的 `PAGE_RE`。
 测试：`hotkeys: …` 三个测试（位置/开关、App Composer 顺序、⌘ 映射），以及 `left-panel hotkey: …`（修改快捷键）。
 
 v1.4.3 起，工具栏上的快捷键按钮改由 [18. 工具栏「Joget Skin」菜单](18-tool-menu.md) 托管，id 仍是 `#jskin-hotkeys-btn`。测试要点开菜单再点它。
