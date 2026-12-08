@@ -31,14 +31,13 @@ const SHOTS = process.env.SHOTS || "";
 const FILTER = process.argv.slice(2);
 
 async function loadPlaywright() {
-  const tries = [process.env.PLAYWRIGHT, "playwright",
-    "/Users/alexwoon/Documents/github/01_project/ai-agent-command-center/node_modules/playwright/index.mjs"].filter(Boolean);
+  const tries = [process.env.PLAYWRIGHT, "playwright"].filter(Boolean);
   for (const t of tries) {
     try {
       return await import(t.startsWith("/") ? pathToFileURL(t).href : t);
     } catch (e) { /* next */ }
   }
-  throw new Error("Playwright not found; set PLAYWRIGHT=/path/to/playwright/index.mjs");
+  throw new Error("Playwright not found; run `npm i --no-save playwright` here or set PLAYWRIGHT=/path/to/playwright/index.mjs");
 }
 const { chromium } = await loadPlaywright();
 
