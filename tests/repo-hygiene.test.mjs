@@ -76,35 +76,42 @@ test("relative markdown links in agent-facing text resolve", () => {
   assert.deepEqual(bad, []);
 });
 
-test("every file shipped by manifest.json is named in the docs/README.md injection table", () => {
+test("every file shipped by manifest.json is named in a doc under docs/", () => {
+  // each shipped file needs a doc that owns its Joget dependencies; the feature doc's title is the usual place
   const files = new Set();
   for (const cs of manifest.content_scripts ?? []) for (const f of [...(cs.js ?? []), ...(cs.css ?? [])]) files.add(f);
   for (const w of manifest.web_accessible_resources ?? []) for (const f of w.resources ?? []) files.add(f);
   files.add(manifest.action?.default_popup);
-  const index = read("docs/README.md");
-  const missing = [...files].filter((f) => f && !index.includes(f.replace(/^themes\/indigo\//, "themes/indigo/")));
+  const docs = docFiles.map((f) => read(`docs/${f}`)).join("\n");
+  const missing = [...files].filter((f) => f && !docs.includes(f));
   assert.deepEqual(missing, []);
 });
 
-test("backticked file names in the docs/README.md injection table exist", () => {
-  const table = read("docs/README.md").split("## 文件和 manifest 注入关系")[1]?.split("\n## ")[0] ?? "";
-  assert.ok(table.length > 100, "injection table section not found");
+test("backticked file paths in README.md and docs/README.md exist", () => {
   const bad = [];
-  for (const row of table.split("\n").filter((l) => l.startsWith("|"))) {
-    const firstCol = row.split("|")[1] ?? "";
-    for (const m of firstCol.matchAll(/`([\w./-]+\.(?:js|css|html))`/g)) if (!exists(m[1])) bad.push(m[1]);
+  for (const f of ["README.md", "docs/README.md"]) {
+    for (const m of prose(f).matchAll(/`([\w./-]+\.(?:js|mjs|css|html|json|sh))`/g)) if (!exists(m[1])) bad.push(`${f}: ${m[1]}`);
   }
   assert.deepEqual(bad, []);
 });
 
 /* ---------- tests/README.md ---------- */
 
-test("tests/README.md mentions every test entry point", () => {
-  const readme = read("tests/README.md");
-  const entries = fs.readdirSync(path.join(ROOT, "tests")).filter((f) => /\.(test\.)?mjs$/.test(f));
-  assert.ok(entries.includes("run.mjs"));
-  const missing = entries.filter((f) => !readme.includes(f));
-  assert.deepEqual(missing, []);
+test("commands named in README.md and tests/README.md exist", () => {
+  const scripts = json("package.json").scripts ?? {};
+  const bad = [];
+  for (const f of ["README.md", "tests/README.md"]) {
+    const text = read(f);
+    if (/\bnpm test\b/.test(text) && !scripts.test) bad.push(`${f}: npm test`);
+    for (const m of text.matchAll(/\bnpm run ([\w:-]+)/g)) if (!scripts[m[1]]) bad.push(`${f}: npm run ${m[1]}`);
+    for (const m of text.matchAll(/\bnode ((?:tests|scripts)\/[\w./-]+\.m?js)\b/g)) if (!exists(m[1])) bad.push(`${f}: node ${m[1]}`);
+  }
+  assert.deepEqual(bad, []);
+});
+
+test("every tests/*.test.mjs file is run by npm test", () => {
+  const cmd = json("package.json").scripts?.test ?? "";
+  assert.match(cmd, /node --test "?tests\/\*\.test\.mjs"?/, `npm test is: ${cmd}`);
 });
 
 test("tests/README.md only cites docs/NN that exist", () => {
