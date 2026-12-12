@@ -1,0 +1,21 @@
+{
+ "id": "0dd9d55b6199",
+ "cond": "C",
+ "text_files_in_cond": [
+  "README.md"
+ ],
+ "auto_loaded": [],
+ "opened": [
+  "README.md"
+ ],
+ "searched_or_listed_only": [],
+ "never_touched": [],
+ "leaks": [],
+ "denied_external_attempts": [],
+ "tool_calls": {
+  "Bash": 7,
+  "Write": 1,
+  "Edit": 3
+ },
+ "valid": true
+}

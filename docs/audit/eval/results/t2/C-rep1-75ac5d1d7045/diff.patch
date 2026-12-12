@@ -1,0 +1,80 @@
+diff --git a/hotkeys.js b/hotkeys.js
+index 5a84018..856b01f 100644
+--- a/hotkeys.js
++++ b/hotkeys.js
+@@ -40,7 +40,8 @@
+       items: [
+         [[MOD, "S"], "保存", "WEB-INF/jsp/cbuilder/base.jsp:110"],
+         [[MOD, "Z"], "撤销", "WEB-INF/jsp/cbuilder/base.jsp:175"],
+-        [isMac ? ["Ctrl", "Shift", "Z"] : ["Ctrl", "Shift", "Z"], isMac ? "重做（Mac 上要按 Control，⌘⇧Z 不会触发）" : "重做", "WEB-INF/jsp/cbuilder/base.jsp:179"],
++        [["Ctrl", "Shift", "Z"], "重做", "WEB-INF/jsp/cbuilder/base.jsp:179"],
++        ...(isMac ? [[["⌘", "Shift", "Z"], "重做（Joget Skin 开启时由扩展转成 Ctrl+Shift+Z）", "hotkeys.js"]] : []),
+         [[MOD, "C"], "复制选中的元素（有复制按钮的 Builder）", "WEB-INF/jsp/cbuilder/base.jsp:185"],
+         [[MOD, "V"], "粘贴元素", "WEB-INF/jsp/cbuilder/base.jsp:189"],
+         [["Esc"], "关闭快捷导航；没开时关闭属性面板", "builder/builder.js:4558-4565"],
+@@ -145,7 +146,7 @@
+     const c = { ctrl: e.ctrlKey, meta: e.metaKey, alt: e.altKey, shift: e.shiftKey, code: e.code, key: keyLabel(e) };
+     const clash = [[{ ctrl: true, code: "KeyS" }, "保存"], [{ ctrl: true, code: "KeyZ" }, "撤销"], [{ ctrl: true, shift: true, code: "KeyZ" }, "重做"],
+       [{ ctrl: true, code: "KeyC" }, "复制"], [{ ctrl: true, code: "KeyV" }, "粘贴"], [{ meta: true, code: "KeyS" }, "保存"],
+-      [{ meta: true, code: "KeyZ" }, "撤销"], [{ meta: true, code: "KeyC" }, "复制"], [{ meta: true, code: "KeyV" }, "粘贴"]]
++      [{ meta: true, code: "KeyZ" }, "撤销"], [{ meta: true, shift: true, code: "KeyZ" }, "重做"], [{ meta: true, code: "KeyC" }, "复制"], [{ meta: true, code: "KeyV" }, "粘贴"]]
+       .find(([x]) => sameCombo(x, c));
+     if (clash) {
+       renderCustom("和 Joget 的「" + clash[1] + "」冲突，换一个。");
+@@ -197,6 +198,48 @@
+     }
+     customRow.append(tdk, tdl);
+   }
++  /* ---------- Mac: ⌘⇧Z = Joget's redo (Ctrl+Shift+Z) ----------
++   * Joget's jquery.hotkeys maps ⌘ to Ctrl but not for ⌘+Shift, so ⌘⇧Z is dead. While the skin is on we
++   * swallow ⌘⇧Z in the capture phase (top window + same-origin frames, e.g. the canvas) and re-fire the same
++   * key as Ctrl+Shift+Z on the same target, so Joget's own handler runs exactly once. Skin off => untouched. */
++  const redoHooked = new WeakSet();
++  function onRedoKey(e) {
++    if (!e.metaKey || !e.shiftKey || e.ctrlKey || e.altKey || e.isComposing) return;
++    if (e.keyCode !== 90 && String(e.key).toLowerCase() !== "z") return;
++    if (!skinOn() || !onPage() || ROOT.hasAttribute(REC_ATTR)) return;
++    const t = e.target || document;
++    const w = (t.ownerDocument && t.ownerDocument.defaultView) || window;
++    const Ev = w.KeyboardEvent || KeyboardEvent;
++    const fake = new Ev("keydown", {
++      key: "Z", code: "KeyZ", keyCode: 90, which: 90, ctrlKey: true, metaKey: false, shiftKey: true, altKey: false,
++      repeat: e.repeat, bubbles: true, cancelable: true, composed: true, view: w,
++    });
++    for (const k of ["keyCode", "which"]) {
++      try { Object.defineProperty(fake, k, { get: () => 90 }); } catch (err) { /* ignore */ }
++    }
++    e.stopImmediatePropagation();
++    if (!t.dispatchEvent(fake) || fake.defaultPrevented) e.preventDefault();
++  }
++  function hookRedo(win) {
++    let doc;
++    try { doc = win.document; } catch (err) { return; } // cross-origin
++    if (!doc || redoHooked.has(doc)) return;
++    redoHooked.add(doc);
++    win.addEventListener("keydown", onRedoKey, true);
++    for (const f of doc.querySelectorAll("iframe")) {
++      try {
++        if (!f.__jskinRedo) {
++          f.__jskinRedo = true;
++          f.addEventListener("load", () => hookRedo(f.contentWindow));
++        }
++        if (f.contentWindow) hookRedo(f.contentWindow);
++      } catch (err) { /* cross-origin */ }
++    }
++  }
++  if (isMac) {
++    hookRedo(window);
++    setInterval(() => hookRedo(window), 1000);
++  }
+   let busy = false;
+   let scheduled = false;
+ 
+@@ -398,6 +441,7 @@
+     scheduled = false;
+     busy = true;
+     try {
++      if (isMac) hookRedo(window);
+       ensureButton();
+     } finally {
+       busy = false;

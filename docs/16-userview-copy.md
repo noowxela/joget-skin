@@ -1,14 +1,5 @@
 # 16. UI / Userview 复制（导出 / 导入）— `ucopy-content.js` + `ucopy-page.js`（v1.4.4）
 
-## 做什么
-在 Userview Builder（UI 构建器）的工具栏（快捷键按钮右边）加两个按钮：
-- **⬇ 导出此 UI**：先弹出选项（「包含敏感字段」默认关闭），再把当前打开的 UI（Userview）JSON 连同依赖打包，下载成 `<appId>_<版本>_<userviewId>.userview.json`。
-- **⬆ 导入 UI**：选一个这样的 JSON 文件，先检查、弹出确认框（按类型列出缺失依赖的勾选清单），按「导入」后先创建勾选的缺失依赖，再在**当前 app 里创建一个新的 UI（Userview）**，把定义写进去，然后打开这个新 UI。已存在的依赖不会覆盖。
-
-**不会改写当前打开的那个 UI。** 导入会立刻把新 Userview 写到服务器：Joget 的 `builderSave` 只能更新已有 id（未知 id 返回 404），官方「新建 UI」本身也会立即落库，设计器里不存在「未保存的新 Userview」。若不想保留，请到 App Composer 删除这个新 Userview。
-
-适合把远端 Joget 上的某一个 UI 搬到本机 app，而不用导出 / 导入整个 app。
-
 ## 为什么不采用「只改设计器、等你按 Save」
 流程导入可以那样做，因为一个 app 的所有流程都在同一份 `CustomBuilder.data` 里，Save 会整包写回。Userview Builder 里 `CustomBuilder.data` 只是**当前这一个** UI，`saveUrl` 是 `/userview/builderSave/{userviewId}`：
 - 把打开的 UI 换成导入内容，会直接覆盖正在看的定义，太危险。
@@ -16,24 +7,6 @@
 - 官方创建接口 `POST /userview/submit/create` 本身就会 `dao.add`，没有「先打开空的新 UI、等你保存」这条路。
 
 因此导入语义定为：**新建 + 写入定义 + 打开新 builder**；确认框会明确写出这一点。若第二步（`builderSave`）失败，会尝试删除刚创建的 Userview，避免留下空壳。
-
-## 文件
-| 文件 | 作用 |
-|---|---|
-| `ucopy-content.js` | 内容脚本（只顶层）。按钮、文件选择、确认框、下载。注入 `ucopy-page.js`，用 `window.postMessage` 跟它说话 |
-| `ucopy-page.js` | 用 `<script src>` 注入到页面里（`manifest.json` → `web_accessible_resources`），读取 `CustomBuilder.getJson()` / `CustomBuilder.data`，调用官方创建和 `builderSave`。不用 `wrappedJSObject` |
-| `builder.css` 末尾 | 确认框、提示条的样式与流程复制共用选择器（都在 `html.joget-skin` 之下） |
-
-`ucopy-content.js` 跟 `pcopy-content.js`、hotkeys.js 一样注入在 `/jw/web/console/app/*/builder*`（Joget 可以不刷新就切 Builder），但只在路径是 `.../userview/builder` 时显示按钮。皮肤关掉（`<html>` 没有 `joget-skin`）时按钮移除。`#jskin-pcopy-*` 的 id 没有改，流程复制测试不受影响。
-
-敏感字段的正则、`#envVariable.x#` 这类 hash variable 保留不清空、遍历 JSON 的 `walk()`，都与 `pcopy-page.js` 保持一致（有意平行，没有重构 pcopy，避免回归）。
-
-### 消息通道
-- 内容脚本 → 页面：`{ source: "jskin-ucopy-content", id, cmd: "ping" | "export" | "check" | "apply", text? }`
-- 页面 → 内容脚本：`{ source: "jskin-ucopy-page", id, ok, error?, ... }`
-- 都是 JSON 字符串；两边只收 `e.source === window` 且 `e.origin === location.origin` 的消息。
-- 内容脚本先发 `ping`（幂等）直到页面脚本回应，再发真正的命令，保证 `apply` 只发一次。
-- `apply` 先把结果 `postMessage` 回去，再调用 `CustomBuilder.ajaxRenderBuilder` 打开新 UI，避免导航把回复冲掉。
 
 ## 文件格式（v1）
 ```json
@@ -99,10 +72,16 @@
 7. **写入定义**：`POST /web/console/app/<app>/<ver>/userview/builderSave/<新id>`，body 是官方同款的 `jsonFile`（`FormData` + `JSON.stringify(...).replace(/\//g, '\\/')`）。失败则 `POST .../userview/delete`（`ids=<新id>`）回滚。
 8. **打开新 UI**：`CustomBuilder.ajaxRenderBuilder(.../userview/builder/<新id>)`（跟官方 `userviewSaved.jsp` 一样）。
 
+## Joget 相关行为和取舍
+- **不会改写当前打开的那个 UI。** 导入会立刻把新 Userview 写到服务器：Joget 的 `builderSave` 只能更新已有 id（未知 id 返回 404），官方「新建 UI」本身也会立即落库，设计器里不存在「未保存的新 Userview」。若不想保留，请到 App Composer 删除这个新 Userview。
+- `ucopy-page.js`：用 `<script src>` 注入页面（`web_accessible_resources`），读取 `CustomBuilder.getJson()` / `CustomBuilder.data`，调用官方创建和 `builderSave`，不用 `wrappedJSObject`。`apply` 先把结果 `postMessage` 回去，再调用 `CustomBuilder.ajaxRenderBuilder` 打开新 UI，避免导航把回复冲掉。
+- `ucopy-content.js` 跟 `pcopy-content.js`、`hotkeys.js` 一样注入在 `/jw/web/console/app/*/builder*`（Joget 可以不刷新就切 Builder），但只在路径是 `.../userview/builder` 时显示按钮。
+- 敏感字段的正则、`#envVariable.x#` 这类 hash variable 保留不清空、遍历 JSON 的 `walk()`，都与 `pcopy-page.js` 保持一致（有意平行，没有重构 pcopy，避免回归）。
+
 ## 依赖（Joget DX 9.1.2 源码）
 | 用到的 | 出处 |
 |---|---|
-| `CustomBuilder.getJson` / `CustomBuilder.data` / `CustomBuilder.id` | builder/builder.js（getJson 约 1515 行） |
+| `CustomBuilder.getJson` / `CustomBuilder.data` / `CustomBuilder.id` | `builder/builder.js:1515`（getJson） |
 | `CustomBuilder.saveUrl` → `builderSave/{userviewId}`；未知 id 返回 404；JSON id 必须匹配 | `UserviewBuilderWebController.save` |
 | `AppUtil.getSubmittedJsonDefinition`（`json` 参数或 multipart `jsonFile`） | `AppUtil.java` |
 | 官方新建：`POST /userview/submit/create`，可选 `copyAppId` + `copyUserviewId`，始终 `dao.add` | `ConsoleWebController.consoleUserviewSubmit` |
@@ -115,13 +94,10 @@
 
 ## 已知行为 / 限制
 - 导入会在服务器上留下一个新 UI（Userview）。这是有意为之，不是自动「另存」当前打开的 UI。依赖如果创建成功，也不会在 UI 回滚时自动删除。
-- 表单、列表、Theme Builder、App Resource、环境变量、i18n 文案会打进包并在导入时按勾选创建。已经存在的不会覆盖。
+- 敏感字段是按属性名猜的，可能多清（例如某个叫 `username` 的普通设置）；带明文的文件不要发给不可信的人。
 - 流程定义（Run Process 等）目前只扫描并报告，不自动复制；请用流程复制。
 - 权限里引用的用户组 / 组织 / 部门 / 角色，以及本机没有安装的权限插件，只报告，不会创建。
 - Theme Builder 的 className 形如 `org.joget.plugin.enterprise.BuilderTheme.theme_expenses`。Userview Builder 打开时如果判定是 Theme Builder 主题，会用当前 app 的 Theme Builder 定义覆盖 `setting.properties.theme.properties`。所以只复制 userview JSON 不够，必须把 Theme Builder 和 `#appResource...#` 文件一并带到目标 app。
-- 敏感字段是按属性名猜的，可能多清（例如某个叫 `username` 的普通设置）。默认导出会清空；勾选「包含敏感字段」才会带明文。不要把带明文的文件发给不可信的人。
-- `#envVariable.x#` 引用会保留。未勾选「包含敏感字段」时，环境变量的值不会导出。
-- 跨 app 导入时，id 若在目标 app 里还没用过，会沿用原来的 id。
 - `CustomBuilder.data` 的结构没有公开文档；Joget 升级后先跑测试（结构对不上时导入会停下，不硬写）。
 
 v1.4.3 起，导出/导入按钮在 [18. 工具栏「Joget Skin」菜单](18-tool-menu.md) 里，id 仍是 `#jskin-ucopy-export` / `#jskin-ucopy-import`。

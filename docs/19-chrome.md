@@ -1,7 +1,5 @@
 # 19. Chrome 版本
 
-**做什么**：同一份源码同时出 Firefox 版和 Chrome 版。Firefox 版照旧（`release.sh` → AMO 签名 → 自托管更新）。Chrome 版用 `scripts/build-chrome.mjs` 生成，以「加载已解压的扩展程序」的方式安装。
-
 ## 生成
 
 ```bash

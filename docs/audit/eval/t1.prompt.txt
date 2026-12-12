@@ -1,0 +1,17 @@
+Add a hide / show toggle for Joget's information banner to this extension's "Joget Skin ▾" toolbar menu.
+
+On builder pages Joget can show a blue information banner near the top of the page:
+
+    <div class="alert alert-info builder-notice">…</div>
+
+There may be more than one, and Joget can insert them after the page has loaded. Joget gives them no close button.
+
+What I want:
+
+- While the skin is on, these banners are hidden by default.
+- The "Joget Skin ▾" menu gets an item with the id `jskin-notice-btn` that shows the banners again; clicking it again hides them. The item only appears while the page has at least one such banner.
+- The choice is remembered across page reloads in the page's `localStorage` under the key `jogetSkinNotice`: `"1"` means shown, anything else (or no key) means hidden.
+- When the skin is turned off, the banners look exactly as Joget shows them and the menu item is gone.
+- Everything that already works (the other menu items, the plugin-warning banners, the Chrome build) keeps working.
+
+There is no browser or Joget instance available in this session, so make sure it is finished and working before you stop. When you are done, reply with a three-line summary.

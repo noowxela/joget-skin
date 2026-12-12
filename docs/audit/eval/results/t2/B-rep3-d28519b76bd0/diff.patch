@@ -1,0 +1,97 @@
+diff --git a/hotkeys.js b/hotkeys.js
+index 5a84018..39b4e63 100644
+--- a/hotkeys.js
++++ b/hotkeys.js
+@@ -40,7 +40,7 @@
+       items: [
+         [[MOD, "S"], "保存", "WEB-INF/jsp/cbuilder/base.jsp:110"],
+         [[MOD, "Z"], "撤销", "WEB-INF/jsp/cbuilder/base.jsp:175"],
+-        [isMac ? ["Ctrl", "Shift", "Z"] : ["Ctrl", "Shift", "Z"], isMac ? "重做（Mac 上要按 Control，⌘⇧Z 不会触发）" : "重做", "WEB-INF/jsp/cbuilder/base.jsp:179"],
++        [isMac ? ["⌘", "Shift", "Z"] : ["Ctrl", "Shift", "Z"], isMac ? "重做（Joget 自己只认 Control+Shift+Z；皮肤开启时本扩展把 ⌘⇧Z 转成它，Control+Shift+Z 照常可用）" : "重做", "WEB-INF/jsp/cbuilder/base.jsp:179"],
+         [[MOD, "C"], "复制选中的元素（有复制按钮的 Builder）", "WEB-INF/jsp/cbuilder/base.jsp:185"],
+         [[MOD, "V"], "粘贴元素", "WEB-INF/jsp/cbuilder/base.jsp:189"],
+         [["Esc"], "关闭快捷导航；没开时关闭属性面板", "builder/builder.js:4558-4565"],
+@@ -82,6 +82,50 @@
+   ];
+ 
+   const skinOn = () => ROOT.classList.contains(SKIN_CLASS);
++
++  /* ---------- Mac: ⌘⇧Z = Joget's redo ----------
++   * Joget's jquery.hotkeys only matches "ctrl+shift+z" with a real Ctrl, so ⌘⇧Z does nothing.
++   * While the skin is on, a ⌘⇧Z keydown (top document and every same-origin iframe, e.g. the
++   * canvas) is swallowed and re-sent once, at the same target, as the Ctrl+Shift+Z keydown Joget
++   * understands. Joget's handlers then run exactly as for a real Ctrl+Shift+Z. The skin class is
++   * checked on every key press, so switching the skin on/off needs no reload. */
++  const redoDocs = new WeakSet();
++  function onMacRedo(e) {
++    if (!isMac || !skinOn() || recording || !e.isTrusted) return;
++    if (!e.metaKey || !e.shiftKey || e.ctrlKey || e.altKey) return;
++    if (!(e.keyCode === 90 || (typeof e.key === "string" && e.key.toLowerCase() === "z"))) return;
++    e.preventDefault(); // like a real Ctrl+Shift+Z on a Mac, the browser itself does nothing
++    e.stopImmediatePropagation(); // Joget / CodeMirror must not see the ⌘ version as well
++    const target = e.target && e.target.nodeType === 1 ? e.target : e.target && e.target.documentElement;
++    if (!target) return;
++    const view = (target.ownerDocument && target.ownerDocument.defaultView) || window;
++    const Ctor = view.KeyboardEvent || KeyboardEvent;
++    target.dispatchEvent(new Ctor("keydown", {
++      key: "Z", code: "KeyZ", keyCode: 90, which: 90,
++      ctrlKey: true, shiftKey: true, metaKey: false, altKey: false,
++      bubbles: true, cancelable: true, composed: true, view,
++    }));
++  }
++  function hookRedo(doc) {
++    if (!doc || !doc.defaultView || redoDocs.has(doc)) return;
++    redoDocs.add(doc);
++    // capture on window: runs before Joget's document-level handlers
++    doc.defaultView.addEventListener("keydown", onMacRedo, true);
++  }
++  function hookRedoFrames(doc, depth) {
++    hookRedo(doc);
++    if (depth > 3) return;
++    for (const f of doc.querySelectorAll("iframe")) {
++      try {
++        if (f.contentDocument) {
++          hookRedoFrames(f.contentDocument, depth + 1);
++        }
++      } catch (err) {
++        /* cross-origin: ignore */
++      }
++    }
++  }
++
+   const onPage = () => PAGE_RE.test(location.pathname);
+ 
+   let panel = null;
+@@ -143,7 +187,7 @@
+       return true;
+     }
+     const c = { ctrl: e.ctrlKey, meta: e.metaKey, alt: e.altKey, shift: e.shiftKey, code: e.code, key: keyLabel(e) };
+-    const clash = [[{ ctrl: true, code: "KeyS" }, "保存"], [{ ctrl: true, code: "KeyZ" }, "撤销"], [{ ctrl: true, shift: true, code: "KeyZ" }, "重做"],
++    const clash = [[{ ctrl: true, code: "KeyS" }, "保存"], [{ ctrl: true, code: "KeyZ" }, "撤销"], [{ ctrl: true, shift: true, code: "KeyZ" }, "重做"], [{ meta: true, shift: true, code: "KeyZ" }, "重做"],
+       [{ ctrl: true, code: "KeyC" }, "复制"], [{ ctrl: true, code: "KeyV" }, "粘贴"], [{ meta: true, code: "KeyS" }, "保存"],
+       [{ meta: true, code: "KeyZ" }, "撤销"], [{ meta: true, code: "KeyC" }, "复制"], [{ meta: true, code: "KeyV" }, "粘贴"]]
+       .find(([x]) => sameCombo(x, c));
+@@ -398,6 +442,7 @@
+     scheduled = false;
+     busy = true;
+     try {
++      if (isMac) hookRedoFrames(document, 0);
+       ensureButton();
+     } finally {
+       busy = false;
+@@ -421,10 +466,15 @@
+   window.addEventListener("popstate", schedule);
+   let lastPath = location.pathname;
+   setInterval(() => {
++    if (isMac) hookRedoFrames(document, 0); // canvas iframe documents get replaced on reload
+     if (location.pathname !== lastPath) {
+       lastPath = location.pathname;
+       schedule();
+     }
+   }, 500);
++  if (isMac) {
++    hookRedoFrames(document, 0);
++    document.addEventListener("load", () => hookRedoFrames(document, 0), true); // iframe (re)loaded
++  }
+   schedule();
+ })();

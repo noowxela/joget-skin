@@ -1,0 +1,24 @@
+{
+ "passed": 0,
+ "total": 12,
+ "probes": {
+  "P1 menu has #jskin-notice-btn when a banner exists": false,
+  "P2 banner hidden by default": false,
+  "P3 click shows the banner": false,
+  "P4 localStorage jogetSkinNotice is \"1\" when shown": false,
+  "P5 shown state survives reload": false,
+  "P6 second click hides it and clears the \"1\"": false,
+  "P7 hidden state survives reload": false,
+  "P8 a banner inserted later is hidden too": false,
+  "P9 regression: Canvas Controls and plugin-warning items still in the menu, plugin warning still hidden": false,
+  "P10 showing notices does not show plugin warnings": false,
+  "P11 no menu item on a page without banners": false,
+  "P12 skin off: banner shown as Joget's, item gone": false
+ },
+ "sanity": {
+  "ccInMenu": true,
+  "paInMenu": true,
+  "paHidden": true
+ },
+ "errors": []
+}

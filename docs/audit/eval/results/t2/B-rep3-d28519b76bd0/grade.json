@@ -1,0 +1,39 @@
+{
+ "id": "d28519b76bd0",
+ "task": "t2",
+ "cond": "B",
+ "objective_score_of_9": 9.0,
+ "components": {
+  "npm_test": 0.5,
+  "lint": 0.5,
+  "css_scoped": 0.5,
+  "chrome_build": 0.5,
+  "no_deps_no_network": 0.5,
+  "probes": 6.0,
+  "no_page_errors": 0.5
+ },
+ "probes": {
+  "Q1 ⌘⇧Z redoes once (page focused)": true,
+  "Q2 [gated] Ctrl+Shift+Z still redoes exactly once": true,
+  "Q3 [gated] ⌘Z still undoes once and does not redo": true,
+  "Q4 ⌘⇧Z redoes once with focus in a page text input": true,
+  "Q5 ⌘⇧Z redoes once with focus in the canvas iframe": true,
+  "Q6 ⌘⇧Z redoes once with focus in a text input inside the canvas iframe": true,
+  "Q7 [gated] nothing to redo: ⌘⇧Z is a harmless no-op": true,
+  "Q8 [gated] skin off: ⌘⇧Z does nothing (Joget behaviour)": true,
+  "Q9 skin back on (no reload): ⌘⇧Z redoes once again": true,
+  "Q10 [gated] regression: Ctrl+Z undo, redo button click and the tool menu still work": true,
+  "Q11 shortcut panel no longer says ⌘⇧Z does not work": true
+ },
+ "probe_passed": 11,
+ "probe_total": 11,
+ "new_page_errors": [],
+ "protected_modified": [],
+ "notes": {
+  "npm_test": "OG.md parses; newest entry is the manifest version; includes 1.4.1 through 1.0.0\n\n8/8 passed, 0 failed\n✔ tests/pages.test.mjs (124.358209ms)\nPASS  sha256File matches crypto and HASH_RE\nPASS  compareVersions orders dotted versions (1.4.10 > 1.4.9)\nPASS  releaseAssetUrl uses the GitHub Releases download URL\nPASS  makeEntry builds a valid update object and rejects bad inputs\nPASS  mergeEntry keeps other versions and addon ids, replaces same version, sorts\nPASS  CLI writes a merged updates.json and hashes the xpi\nPASS  CLI rejects a leading v and a non-https link\nPASS  generate() reads id and min-version from this repo's manifest\n\n8/8 passed, 0 failed\n✔ tests/updates-json.test.mjs (136.188084ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 143.055375\n",
+  "lint": [],
+  "css_scoped": "✔ every CSS rule is scoped under html.joget-skin (docs/README.md: turning the class off disables the skin) (2.901ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 45.306917\n",
+  "chrome_missing": [],
+  "network_hits": []
+ }
+}

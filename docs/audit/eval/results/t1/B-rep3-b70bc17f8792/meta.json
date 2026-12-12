@@ -1,0 +1,15 @@
+{
+ "id": "b70bc17f8792",
+ "task": "t1",
+ "cond": "B",
+ "label": "rep3",
+ "rc": 1,
+ "seconds": 1,
+ "model": "claude-sonnet-5-5",
+ "total_cost_usd": 0,
+ "num_turns": 1,
+ "is_error": true,
+ "terminal_reason": "api_error",
+ "result": "You've hit your 5-hour limit · resets 3:10am (Asia/Kuala_Lumpur)",
+ "permission_denials": 0
+}

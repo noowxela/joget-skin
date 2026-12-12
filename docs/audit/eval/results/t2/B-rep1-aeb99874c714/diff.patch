@@ -1,0 +1,212 @@
+diff --git a/hotkeys.js b/hotkeys.js
+index 5a84018..a106820 100644
+--- a/hotkeys.js
++++ b/hotkeys.js
+@@ -40,7 +40,8 @@
+       items: [
+         [[MOD, "S"], "保存", "WEB-INF/jsp/cbuilder/base.jsp:110"],
+         [[MOD, "Z"], "撤销", "WEB-INF/jsp/cbuilder/base.jsp:175"],
+-        [isMac ? ["Ctrl", "Shift", "Z"] : ["Ctrl", "Shift", "Z"], isMac ? "重做（Mac 上要按 Control，⌘⇧Z 不会触发）" : "重做", "WEB-INF/jsp/cbuilder/base.jsp:179"],
++        ...(isMac ? [[["⌘", "Shift", "Z"], "重做（Joget Skin 把它转成 Joget 的 Ctrl+Shift+Z，仅皮肤开启时有效）", "WEB-INF/jsp/cbuilder/base.jsp:179"]] : []),
++        [["Ctrl", "Shift", "Z"], "重做", "WEB-INF/jsp/cbuilder/base.jsp:179"],
+         [[MOD, "C"], "复制选中的元素（有复制按钮的 Builder）", "WEB-INF/jsp/cbuilder/base.jsp:185"],
+         [[MOD, "V"], "粘贴元素", "WEB-INF/jsp/cbuilder/base.jsp:189"],
+         [["Esc"], "关闭快捷导航；没开时关闭属性面板", "builder/builder.js:4558-4565"],
+@@ -143,7 +144,7 @@
+       return true;
+     }
+     const c = { ctrl: e.ctrlKey, meta: e.metaKey, alt: e.altKey, shift: e.shiftKey, code: e.code, key: keyLabel(e) };
+-    const clash = [[{ ctrl: true, code: "KeyS" }, "保存"], [{ ctrl: true, code: "KeyZ" }, "撤销"], [{ ctrl: true, shift: true, code: "KeyZ" }, "重做"],
++    const clash = [[{ ctrl: true, code: "KeyS" }, "保存"], [{ ctrl: true, code: "KeyZ" }, "撤销"], [{ ctrl: true, shift: true, code: "KeyZ" }, "重做"], [{ meta: true, shift: true, code: "KeyZ" }, "重做"],
+       [{ ctrl: true, code: "KeyC" }, "复制"], [{ ctrl: true, code: "KeyV" }, "粘贴"], [{ meta: true, code: "KeyS" }, "保存"],
+       [{ meta: true, code: "KeyZ" }, "撤销"], [{ meta: true, code: "KeyC" }, "复制"], [{ meta: true, code: "KeyV" }, "粘贴"]]
+       .find(([x]) => sameCombo(x, c));
+@@ -200,6 +201,59 @@
+   let busy = false;
+   let scheduled = false;
+ 
++  /* ---------- Mac: ⌘⇧Z = Joget's redo (Joget only binds ctrl+shift+z) ----------
++   * Joget's hotkeys plugin maps ⌘ to Ctrl, but only when Shift is not held. So on ⌘⇧Z we
++   * swallow the real event and fire the same keydown with Ctrl instead of ⌘ on the same
++   * target: every handler Joget has for Ctrl+Shift+Z (top page, canvas iframe, inputs) runs
++   * exactly once. Decided per keypress, so the skin switch takes effect without a reload. */
++  function onMacRedo(e) {
++    if (!isMac || !e.isTrusted || !e.metaKey || !e.shiftKey || e.ctrlKey || e.altKey || e.defaultPrevented) {
++      return;
++    }
++    if (e.key !== "z" && e.key !== "Z" && e.keyCode !== 90) {
++      return;
++    }
++    if (!skinOn() || recording || ROOT.hasAttribute(REC_ATTR)) {
++      return;
++    }
++    e.stopImmediatePropagation(); // Joget does not use ⌘⇧Z; keep it from being handled twice
++    const t = e.target && e.target.dispatchEvent ? e.target : e.view && e.view.document;
++    if (!t) {
++      return;
++    }
++    const ev = new KeyboardEvent("keydown", {
++      key: "Z", code: "KeyZ", keyCode: 90, which: 90, charCode: 0,
++      ctrlKey: true, metaKey: false, shiftKey: true, altKey: false,
++      repeat: e.repeat, bubbles: true, cancelable: true, composed: true, view: e.view || window,
++    });
++    if (!t.dispatchEvent(ev)) {
++      e.preventDefault(); // Joget handled it: skip the browser's own action too
++    }
++  }
++  window.addEventListener("keydown", onMacRedo, true);
++  const macDocs = new WeakSet(); // keyed by document: a reloaded canvas iframe gets a new one
++  const macFrames = new WeakSet();
++  function hookMacFrames() {
++    if (!isMac) {
++      return;
++    }
++    document.querySelectorAll("iframe").forEach((f) => {
++      try {
++        const d = f.contentDocument;
++        if (d && d.defaultView && !macDocs.has(d)) {
++          macDocs.add(d);
++          d.defaultView.addEventListener("keydown", onMacRedo, true);
++        }
++      } catch (err) {
++        /* cross-origin frame */
++      }
++      if (!macFrames.has(f)) {
++        macFrames.add(f);
++        f.addEventListener("load", hookMacFrames);
++      }
++    });
++  }
++
+   function el(tag, cls, text) {
+     const e = document.createElement(tag);
+     if (cls) {
+@@ -398,6 +452,7 @@
+     scheduled = false;
+     busy = true;
+     try {
++      hookMacFrames();
+       ensureButton();
+     } finally {
+       busy = false;
+@@ -421,6 +476,7 @@
+   window.addEventListener("popstate", schedule);
+   let lastPath = location.pathname;
+   setInterval(() => {
++    hookMacFrames();
+     if (location.pathname !== lastPath) {
+       lastPath = location.pathname;
+       schedule();
+diff --git a/tests/macredo.test.mjs b/tests/macredo.test.mjs
+new file mode 100644
+index 0000000..6cf0a6b
+--- /dev/null
++++ b/tests/macredo.test.mjs
+@@ -0,0 +1,107 @@
++#!/usr/bin/env node
++// Unit test for the ⌘⇧Z → Joget redo bridge in hotkeys.js (fake DOM, no browser / Joget needed).
++import assert from "assert/strict";
++import fs from "fs";
++import path from "path";
++import vm from "vm";
++import { fileURLToPath } from "url";
++
++const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
++const code = fs.readFileSync(path.join(root, "hotkeys.js"), "utf8");
++
++class Ev {
++  constructor(type, init = {}) {
++    Object.assign(this, { type, bubbles: false, cancelable: false, isTrusted: false, defaultPrevented: false, repeat: false }, init);
++  }
++  preventDefault() { if (this.cancelable) this.defaultPrevented = true; }
++  stopImmediatePropagation() { this.stopped = true; }
++}
++class Target {
++  constructor() { this.l = []; }
++  addEventListener(t, fn) { this.l.push({ t, fn }); }
++  dispatchEvent(ev) {
++    ev.target = ev.target || this;
++    for (const { t, fn } of this.l) { if (t === ev.type && !ev.stopped) fn(ev); }
++    return !ev.defaultPrevented;
++  }
++}
++
++function setup(platform) {
++  const win = new Target();
++  const classes = new Set(["joget-skin"]);
++  const attrs = new Set();
++  const frameDoc = new Target(); frameDoc.defaultView = new Target();
++  const frame = new Target(); frame.contentDocument = frameDoc;
++  const doc = new Target();
++  doc.documentElement = {
++    classList: { contains: (c) => classes.has(c) },
++    setAttribute: (a) => attrs.add(a), removeAttribute: (a) => attrs.delete(a), hasAttribute: (a) => attrs.has(a),
++  };
++  doc.body = {};
++  doc.querySelectorAll = (s) => (s === "iframe" ? [frame] : []);
++  doc.getElementById = () => null;
++  doc.querySelector = () => null;
++  const ctx = {
++    document: doc, navigator: { platform }, location: { pathname: "/jw/web/console/app/crm/1/form/builder/x" },
++    KeyboardEvent: Ev, MutationObserver: class { observe() {} }, requestAnimationFrame: (fn) => fn(), setInterval: () => 0,
++  };
++  ctx.window = Object.assign(win, ctx); ctx.window.top = ctx.window; ctx.window.document = doc;
++  vm.createContext(ctx);
++  vm.runInContext(code, ctx);
++  return { win, doc, frame, frameDoc, classes, attrs };
++}
++const cmdShiftZ = (o = {}) => new Ev("keydown", { key: "Z", keyCode: 90, which: 90, metaKey: true, shiftKey: true, isTrusted: true, bubbles: true, cancelable: true, ...o });
++let failed = 0;
++function test(name, fn) {
++  try { fn(); console.log("PASS " + name); } catch (e) { failed++; console.log("FAIL " + name + "\n  " + e.stack); }
++}
++
++test("dispatches Ctrl+Shift+Z on the original target exactly once; original swallowed", () => {
++  const s = setup("MacIntel"); const el = new Target(); const got = [];
++  el.addEventListener("keydown", (e) => got.push(e));
++  const e = cmdShiftZ({ target: el }); s.win.dispatchEvent(e);
++  assert.equal(got.length, 1);
++  assert.ok(got[0].ctrlKey && got[0].shiftKey && !got[0].metaKey && got[0].which === 90 && got[0].keyCode === 90);
++  assert.ok(e.stopped);
++});
++
++test("handled by Joget → original default prevented; unhandled → left alone", () => {
++  const s = setup("MacIntel"); const el = new Target();
++  el.addEventListener("keydown", (x) => x.preventDefault());
++  const e = cmdShiftZ({ target: el }); s.win.dispatchEvent(e); assert.ok(e.defaultPrevented);
++  const e2 = cmdShiftZ({ target: new Target() }); s.win.dispatchEvent(e2); assert.ok(!e2.defaultPrevented);
++});
++
++test("canvas iframe: hooked, and re-hooked after the iframe reloads, never twice", () => {
++  const s = setup("MacIntel");
++  s.frame.dispatchEvent(new Ev("load"));
++  const el = new Target(); let n = 0; el.addEventListener("keydown", () => n++);
++  s.frameDoc.defaultView.dispatchEvent(cmdShiftZ({ target: el })); assert.equal(n, 1);
++  const d2 = new Target(); d2.defaultView = new Target(); s.frame.contentDocument = d2; // reload → new document
++  s.frame.dispatchEvent(new Ev("load"));
++  s.frame.dispatchEvent(new Ev("load"));
++  n = 0; d2.defaultView.dispatchEvent(cmdShiftZ({ target: el })); assert.equal(n, 1);
++});
++
++test("skin off: ⌘⇧Z untouched, switching back on works without reload", () => {
++  const s = setup("MacIntel"); const el = new Target(); let n = 0; el.addEventListener("keydown", () => n++);
++  s.classes.delete("joget-skin"); const e = cmdShiftZ({ target: el }); s.win.dispatchEvent(e);
++  assert.equal(n, 0); assert.ok(!e.stopped);
++  s.classes.add("joget-skin"); s.win.dispatchEvent(cmdShiftZ({ target: el })); assert.equal(n, 1);
++});
++
++test("other combos untouched: ⌘Z, Ctrl+Shift+Z, ⌘⌥⇧Z, ⌘⇧X", () => {
++  const s = setup("MacIntel"); const el = new Target(); let n = 0; el.addEventListener("keydown", () => n++);
++  for (const o of [{ shiftKey: false }, { metaKey: false, ctrlKey: true }, { altKey: true }, { key: "X", keyCode: 88, which: 88 }]) {
++    const e = cmdShiftZ({ target: el, ...o }); s.win.dispatchEvent(e); assert.ok(!e.stopped, JSON.stringify(o));
++  }
++  assert.equal(n, 0);
++});
++
++test("inactive off Mac; panel no longer says ⌘⇧Z fails", () => {
++  const s = setup("Win32"); const el = new Target(); let n = 0; el.addEventListener("keydown", () => n++);
++  s.win.dispatchEvent(cmdShiftZ({ target: el })); assert.equal(n, 0);
++  assert.ok(!/不会触发/.test(code));
++});
++
++process.exit(failed ? 1 : 0);

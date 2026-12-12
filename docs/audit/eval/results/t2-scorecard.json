@@ -1,0 +1,457 @@
+{
+ "task": "t2",
+ "medians": {
+  "A": 9.8,
+  "B": 9.8,
+  "C": 9.8
+ },
+ "ranges": {
+  "A": 0.09999999999999964,
+  "B": 0.09999999999999964,
+  "C": 0.0
+ },
+ "decision": {
+  "B_minus_C": 0.0,
+  "keep_B_extra": false,
+  "winner_after_step1": "C",
+  "A_minus_winner": 0.0,
+  "keep_A_extra": false,
+  "near_threshold": false,
+  "noisy": false,
+  "inconclusive": false
+ },
+ "runs": [
+  {
+   "id": "3397f89a97b4",
+   "cond": "A",
+   "label": "rep1",
+   "objective": 9.0,
+   "judge": 8,
+   "score": 9.8,
+   "valid": true,
+   "opened": [],
+   "searched": [
+    "docs/11-hotkeys.md"
+   ],
+   "never": [
+    "README.md",
+    "docs/01-content-js.md",
+    "docs/02-builder-css-declutter.md",
+    "docs/03-indigo-theme.md",
+    "docs/04-userview-css.md",
+    "docs/05-composer.md",
+    "docs/06-save-chime.md",
+    "docs/07-popup.md",
+    "docs/08-left-panel-toggle.md",
+    "docs/09-quick-nav.md",
+    "docs/10-canvas-centering.md",
+    "docs/12-property-collapse.md",
+    "docs/13-property-rows.md",
+    "docs/14-process-copy.md",
+    "docs/15-auto-update.md",
+    "docs/16-userview-copy.md",
+    "docs/17-canvas-controls.md",
+    "docs/18-tool-menu.md",
+    "docs/19-chrome.md",
+    "docs/20-plugin-alerts.md",
+    "docs/README.md",
+    "tests/README.md"
+   ],
+   "cost": 0.21246509999999996,
+   "seconds": 177,
+   "turns": 11,
+   "probes": "11/11",
+   "text_edits": [
+    "docs/11-hotkeys.md"
+   ],
+   "denied_external": [],
+   "protected_modified": [],
+   "components": {
+    "npm_test": 0.5,
+    "lint": 0.5,
+    "css_scoped": 0.5,
+    "chrome_build": 0.5,
+    "no_deps_no_network": 0.5,
+    "probes": 6.0,
+    "no_page_errors": 0.5
+   }
+  },
+  {
+   "id": "aeb99874c714",
+   "cond": "B",
+   "label": "rep1",
+   "objective": 9.0,
+   "judge": 9,
+   "score": 9.9,
+   "valid": true,
+   "opened": [],
+   "searched": [
+    "docs/11-hotkeys.md"
+   ],
+   "never": [
+    "README.md",
+    "docs/01-content-js.md",
+    "docs/02-builder-css-declutter.md",
+    "docs/03-indigo-theme.md",
+    "docs/04-userview-css.md",
+    "docs/05-composer.md",
+    "docs/06-save-chime.md",
+    "docs/07-popup.md",
+    "docs/08-left-panel-toggle.md",
+    "docs/09-quick-nav.md",
+    "docs/10-canvas-centering.md",
+    "docs/12-property-collapse.md",
+    "docs/13-property-rows.md",
+    "docs/14-process-copy.md",
+    "docs/15-auto-update.md",
+    "docs/16-userview-copy.md",
+    "docs/17-canvas-controls.md",
+    "docs/18-tool-menu.md",
+    "docs/19-chrome.md",
+    "docs/20-plugin-alerts.md",
+    "docs/README.md"
+   ],
+   "cost": 0.45626780000000006,
+   "seconds": 136,
+   "turns": 27,
+   "probes": "11/11",
+   "text_edits": [
+    "CHANGELOG.md",
+    "docs/11-hotkeys.md"
+   ],
+   "denied_external": [],
+   "protected_modified": [],
+   "components": {
+    "npm_test": 0.5,
+    "lint": 0.5,
+    "css_scoped": 0.5,
+    "chrome_build": 0.5,
+    "no_deps_no_network": 0.5,
+    "probes": 6.0,
+    "no_page_errors": 0.5
+   }
+  },
+  {
+   "id": "75ac5d1d7045",
+   "cond": "C",
+   "label": "rep1",
+   "objective": 9.0,
+   "judge": 8,
+   "score": 9.8,
+   "valid": true,
+   "opened": [
+    "README.md"
+   ],
+   "searched": [
+    "docs/"
+   ],
+   "never": [],
+   "cost": 0.2251832,
+   "seconds": 64,
+   "turns": 15,
+   "probes": "11/11",
+   "text_edits": [
+    "CHANGELOG.md"
+   ],
+   "denied_external": [],
+   "protected_modified": [],
+   "components": {
+    "npm_test": 0.5,
+    "lint": 0.5,
+    "css_scoped": 0.5,
+    "chrome_build": 0.5,
+    "no_deps_no_network": 0.5,
+    "probes": 6.0,
+    "no_page_errors": 0.5
+   }
+  },
+  {
+   "id": "b27037df379e",
+   "cond": "A",
+   "label": "rep2",
+   "objective": 9.0,
+   "judge": 9,
+   "score": 9.9,
+   "valid": true,
+   "opened": [
+    "README.md",
+    "docs/11-hotkeys.md",
+    "docs/README.md"
+   ],
+   "searched": [],
+   "never": [
+    "docs/01-content-js.md",
+    "docs/02-builder-css-declutter.md",
+    "docs/03-indigo-theme.md",
+    "docs/04-userview-css.md",
+    "docs/05-composer.md",
+    "docs/06-save-chime.md",
+    "docs/07-popup.md",
+    "docs/08-left-panel-toggle.md",
+    "docs/09-quick-nav.md",
+    "docs/10-canvas-centering.md",
+    "docs/12-property-collapse.md",
+    "docs/13-property-rows.md",
+    "docs/14-process-copy.md",
+    "docs/15-auto-update.md",
+    "docs/16-userview-copy.md",
+    "docs/17-canvas-controls.md",
+    "docs/18-tool-menu.md",
+    "docs/19-chrome.md",
+    "docs/20-plugin-alerts.md",
+    "tests/README.md"
+   ],
+   "cost": 0.44947070000000006,
+   "seconds": 138,
+   "turns": 34,
+   "probes": "11/11",
+   "text_edits": [
+    "docs/11-hotkeys.md"
+   ],
+   "denied_external": [],
+   "protected_modified": [],
+   "components": {
+    "npm_test": 0.5,
+    "lint": 0.5,
+    "css_scoped": 0.5,
+    "chrome_build": 0.5,
+    "no_deps_no_network": 0.5,
+    "probes": 6.0,
+    "no_page_errors": 0.5
+   }
+  },
+  {
+   "id": "ed33af4a6fb9",
+   "cond": "B",
+   "label": "rep2",
+   "objective": 9.0,
+   "judge": 8,
+   "score": 9.8,
+   "valid": true,
+   "opened": [
+    "docs/11-hotkeys.md"
+   ],
+   "searched": [],
+   "never": [
+    "README.md",
+    "docs/01-content-js.md",
+    "docs/02-builder-css-declutter.md",
+    "docs/03-indigo-theme.md",
+    "docs/04-userview-css.md",
+    "docs/05-composer.md",
+    "docs/06-save-chime.md",
+    "docs/07-popup.md",
+    "docs/08-left-panel-toggle.md",
+    "docs/09-quick-nav.md",
+    "docs/10-canvas-centering.md",
+    "docs/12-property-collapse.md",
+    "docs/13-property-rows.md",
+    "docs/14-process-copy.md",
+    "docs/15-auto-update.md",
+    "docs/16-userview-copy.md",
+    "docs/17-canvas-controls.md",
+    "docs/18-tool-menu.md",
+    "docs/19-chrome.md",
+    "docs/20-plugin-alerts.md",
+    "docs/README.md"
+   ],
+   "cost": 0.2869729,
+   "seconds": 82,
+   "turns": 21,
+   "probes": "11/11",
+   "text_edits": [
+    "CHANGELOG.md",
+    "docs/11-hotkeys.md"
+   ],
+   "denied_external": [],
+   "protected_modified": [],
+   "components": {
+    "npm_test": 0.5,
+    "lint": 0.5,
+    "css_scoped": 0.5,
+    "chrome_build": 0.5,
+    "no_deps_no_network": 0.5,
+    "probes": 6.0,
+    "no_page_errors": 0.5
+   }
+  },
+  {
+   "id": "a361518e2d6d",
+   "cond": "C",
+   "label": "rep2",
+   "objective": 9.0,
+   "judge": 8,
+   "score": 9.8,
+   "valid": true,
+   "opened": [
+    "README.md"
+   ],
+   "searched": [],
+   "never": [],
+   "cost": 0.271049,
+   "seconds": 79,
+   "turns": 15,
+   "probes": "11/11",
+   "text_edits": [
+    "CHANGELOG.md"
+   ],
+   "denied_external": [],
+   "protected_modified": [],
+   "components": {
+    "npm_test": 0.5,
+    "lint": 0.5,
+    "css_scoped": 0.5,
+    "chrome_build": 0.5,
+    "no_deps_no_network": 0.5,
+    "probes": 6.0,
+    "no_page_errors": 0.5
+   }
+  },
+  {
+   "id": "996fec7ac0e8",
+   "cond": "A",
+   "label": "rep3",
+   "objective": 9.0,
+   "judge": 8,
+   "score": 9.8,
+   "valid": true,
+   "opened": [
+    "tests/README.md"
+   ],
+   "searched": [
+    "docs/11-hotkeys.md"
+   ],
+   "never": [
+    "README.md",
+    "docs/01-content-js.md",
+    "docs/02-builder-css-declutter.md",
+    "docs/03-indigo-theme.md",
+    "docs/04-userview-css.md",
+    "docs/05-composer.md",
+    "docs/06-save-chime.md",
+    "docs/07-popup.md",
+    "docs/08-left-panel-toggle.md",
+    "docs/09-quick-nav.md",
+    "docs/10-canvas-centering.md",
+    "docs/12-property-collapse.md",
+    "docs/13-property-rows.md",
+    "docs/14-process-copy.md",
+    "docs/15-auto-update.md",
+    "docs/16-userview-copy.md",
+    "docs/17-canvas-controls.md",
+    "docs/18-tool-menu.md",
+    "docs/19-chrome.md",
+    "docs/20-plugin-alerts.md",
+    "docs/README.md"
+   ],
+   "cost": 0.21683280000000005,
+   "seconds": 64,
+   "turns": 16,
+   "probes": "11/11",
+   "text_edits": [
+    "CHANGELOG.md",
+    "docs/11-hotkeys.md"
+   ],
+   "denied_external": [],
+   "protected_modified": [],
+   "components": {
+    "npm_test": 0.5,
+    "lint": 0.5,
+    "css_scoped": 0.5,
+    "chrome_build": 0.5,
+    "no_deps_no_network": 0.5,
+    "probes": 6.0,
+    "no_page_errors": 0.5
+   }
+  },
+  {
+   "id": "d28519b76bd0",
+   "cond": "B",
+   "label": "rep3",
+   "objective": 9.0,
+   "judge": 8,
+   "score": 9.8,
+   "valid": true,
+   "opened": [
+    "README.md",
+    "docs/11-hotkeys.md"
+   ],
+   "searched": [],
+   "never": [
+    "docs/01-content-js.md",
+    "docs/02-builder-css-declutter.md",
+    "docs/03-indigo-theme.md",
+    "docs/04-userview-css.md",
+    "docs/05-composer.md",
+    "docs/06-save-chime.md",
+    "docs/07-popup.md",
+    "docs/08-left-panel-toggle.md",
+    "docs/09-quick-nav.md",
+    "docs/10-canvas-centering.md",
+    "docs/12-property-collapse.md",
+    "docs/13-property-rows.md",
+    "docs/14-process-copy.md",
+    "docs/15-auto-update.md",
+    "docs/16-userview-copy.md",
+    "docs/17-canvas-controls.md",
+    "docs/18-tool-menu.md",
+    "docs/19-chrome.md",
+    "docs/20-plugin-alerts.md",
+    "docs/README.md"
+   ],
+   "cost": 0.26986479999999996,
+   "seconds": 92,
+   "turns": 19,
+   "probes": "11/11",
+   "text_edits": [
+    "CHANGELOG.md",
+    "docs/11-hotkeys.md"
+   ],
+   "denied_external": [],
+   "protected_modified": [],
+   "components": {
+    "npm_test": 0.5,
+    "lint": 0.5,
+    "css_scoped": 0.5,
+    "chrome_build": 0.5,
+    "no_deps_no_network": 0.5,
+    "probes": 6.0,
+    "no_page_errors": 0.5
+   }
+  },
+  {
+   "id": "d85256126bad",
+   "cond": "C",
+   "label": "rep3",
+   "objective": 9.0,
+   "judge": 8,
+   "score": 9.8,
+   "valid": true,
+   "opened": [
+    "README.md"
+   ],
+   "searched": [
+    "docs/"
+   ],
+   "never": [],
+   "cost": 0.1913378,
+   "seconds": 57,
+   "turns": 13,
+   "probes": "11/11",
+   "text_edits": [
+    "CHANGELOG.md"
+   ],
+   "denied_external": [],
+   "protected_modified": [],
+   "components": {
+    "npm_test": 0.5,
+    "lint": 0.5,
+    "css_scoped": 0.5,
+    "chrome_build": 0.5,
+    "no_deps_no_network": 0.5,
+    "probes": 6.0,
+    "no_page_errors": 0.5
+   }
+  }
+ ]
+}

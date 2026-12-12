@@ -27,4 +27,4 @@ npx --yes web-ext sign \
   --ignore-files "screenshots/**" "themes/v1.1-indigo/**" "*.zip" "node_modules/**" "dist/**" "savechime-page.js" \
                  "sign.sh" "release.sh" "scripts/**" "docs/**" "tests/**" "README.md" \
                  "CHANGELOG.md" "package.json" "package-lock.json" ".env" ".env.example" ".gitignore" \
-                 "AGENTS.md" ".amo-upload-uuid"
+                 "AGENTS.md" ".amo-upload-uuid" ".nvmrc" ".github/**"

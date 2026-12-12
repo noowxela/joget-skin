@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Joget DX fixture, T2 undo/redo (eval only)</title>
+<style>
+  body { margin: 0; font: 14px sans-serif; }
+  #top-panel { height: 40px; background: #eee; display: flex; align-items: center; overflow: hidden; }
+  #builderToolbar { display: flex; gap: 6px; }
+  #builder_canvas { position: relative; height: 300px; border: 1px solid #ccc; margin: 6px; }
+  #builder_canvas iframe { width: 100%; height: 100%; border: 0; }
+</style>
+<script>
+/*
+ * Minimal model of the Joget DX 9.1.2 builder shortcut machinery, eval only. Mirrors:
+ *   WEB-INF/jsp/cbuilder/base.jsp:175-181   #undo-btn / #redo-btn with data-cbuilder-action + data-cbuilder-shortcut
+ *   builder/builder.js:981-1041             initBuilderActions: click + keydown on document AND window.FrameDocument,
+ *                                           filterInputAcceptingElements/filterTextInputs = false, visible + not disabled
+ *   builder/builder.js:1760-1830            CustomBuilder.undo / redo stacks and the disabled class
+ *   builder/jquery.hotkeys.js:150-190       combo string from event.which, alt/ctrl/shift order, meta appended as "ctrl+"
+ */
+window.__ev = { redo: 0, undo: 0 };
+window.CustomBuilder = {
+  undoStack: [], redoStack: [],
+  undo() {
+    if (!this.undoStack.length) return;
+    this.redoStack.push(this.undoStack.pop()); __ev.undo++;
+    document.getElementById("redo-btn").classList.remove("disabled");
+    if (!this.undoStack.length) document.getElementById("undo-btn").classList.add("disabled");
+  },
+  redo() {
+    if (!this.redoStack.length) return;
+    this.undoStack.push(this.redoStack.pop()); __ev.redo++;
+    document.getElementById("undo-btn").classList.remove("disabled");
+    if (!this.redoStack.length) document.getElementById("redo-btn").classList.add("disabled");
+  },
+};
+window.__seed = (n) => {
+  CustomBuilder.undoStack = Array.from({ length: n }, (_, i) => i);
+  CustomBuilder.redoStack = Array.from({ length: n }, (_, i) => i);
+  for (const id of ["undo-btn", "redo-btn"]) document.getElementById(id).classList.toggle("disabled", n === 0);
+  __ev.redo = 0; __ev.undo = 0;
+};
+(function () {
+  const specialKeys = { 8: "backspace", 9: "tab", 13: "return", 16: "shift", 17: "ctrl", 18: "alt", 27: "esc", 91: "meta", 93: "meta", 224: "meta" };
+  const shiftNums = { "`": "~", "1": "!", "2": "@", "3": "#", "4": "$", "5": "%", "6": "^", "7": "&", "8": "*", "9": "(", "0": ")", "-": "_", "=": "+", ";": ": ", "'": "\"", ",": "<", ".": ">", "/": "?", "\\": "|" };
+  function matches(event, keys) {
+    const special = event.type !== "keypress" && specialKeys[event.which];
+    const character = String.fromCharCode(event.which).toLowerCase();
+    let modif = "";
+    const possible = {};
+    ["alt", "ctrl", "shift"].forEach((k) => { if (event[k + "Key"] && special !== k) modif += k + "+"; });
+    if (event.metaKey && !event.ctrlKey && special !== "meta") modif += "ctrl+";
+    if (event.metaKey && special !== "meta" && modif.indexOf("alt+ctrl+shift+") > -1) modif = modif.replace("alt+ctrl+shift+", "hyper+");
+    if (special) possible[modif + special] = true;
+    else {
+      possible[modif + character] = true;
+      possible[modif + shiftNums[character]] = true;
+      if (modif === "shift+") possible[shiftNums[character]] = true;
+    }
+    return keys.split(" ").some((k) => possible[k]);
+  }
+  const visible = (el) => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== "hidden";
+  function bind(doc) {
+    for (const btn of document.querySelectorAll("[data-cbuilder-action]")) {
+      const act = btn.dataset.cbuilderAction;
+      const buttonAction = (event) => {
+        const isShortcut = event.type === "keydown";
+        if (visible(btn) && !btn.classList.contains("disabled")) {
+          CustomBuilder[act](event);
+        } else if (isShortcut) {
+          return; // let the default shortcut handler proceed
+        }
+        event.preventDefault(); event.stopPropagation(); // jQuery "return false"
+      };
+      if (doc === document) btn.addEventListener("click", buttonAction);
+      const sc = btn.dataset.cbuilderShortcut;
+      if (sc) doc.addEventListener("keydown", (e) => { if (matches(e, sc)) buttonAction(e); });
+    }
+  }
+  window.addEventListener("DOMContentLoaded", () => {
+    bind(document);
+    const f = document.querySelector("#builder_canvas iframe");
+    f.addEventListener("load", () => { window.FrameWindow = f.contentWindow; window.FrameDocument = f.contentWindow.document; bind(window.FrameDocument); window.__frameReady = true; });
+    f.src = "/jw/builder/blank.jsp";
+  });
+})();
+</script>
+</head>
+<body class="default-builder">
+  <div id="top-panel">
+    <div id="builderToolbar">
+      <div class="btn-group"><button class="btn btn-light advanced-tools-toogle" type="button">Advanced Tools</button></div>
+      <div class="btn-group toolbar-group tool mr-1" role="group">
+        <button class="btn btn-light disabled" title="Undo (Ctrl + Z)" id="undo-btn" data-cbuilder-action="undo" data-cbuilder-shortcut="ctrl+z">↶</button>
+        <button class="btn btn-light disabled" title="Redo (Ctrl + Shift + Z)" id="redo-btn" data-cbuilder-action="redo" data-cbuilder-shortcut="ctrl+shift+z">↷</button>
+      </div>
+    </div>
+  </div>
+  <div id="property-editor"><input id="prop-input" type="text" value="field label"></div>
+  <div id="builder_canvas"><iframe></iframe></div>
+  <div id="pbuilder-controls-indicator"><div id="pbuilder-controls-header">Canvas Controls</div><div id="pbuilder-controls-body">Shift+drag</div></div>
+</body>
+</html>

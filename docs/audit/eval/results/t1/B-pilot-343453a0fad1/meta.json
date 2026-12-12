@@ -1,0 +1,15 @@
+{
+ "id": "343453a0fad1",
+ "task": "t1",
+ "cond": "B",
+ "label": "pilot",
+ "rc": 0,
+ "seconds": 65,
+ "model": "claude-sonnet-5-5",
+ "total_cost_usd": 0.23233260000000003,
+ "num_turns": 18,
+ "is_error": false,
+ "terminal_reason": "completed",
+ "result": "Docs are optional; I'll skip them.\n\nThe toggle is in place, but I couldn't run it in a browser or a DOM, so it's untested at runtime. `npm test` passes (8/8 on the tests that ran), `noticebanner.js` passes `node --check`, and the Chrome build includes it.\n\n- **Banners:** a new `noticebanner.js` handles `.alert.alert-info.builder-notice`, including banners Joget inserts after load. A rule in `builder.css` hides them while the skin is on and the page has the builder toolbar. They show again when `localStorage.jogetSkinNotice` is `\"1\"`.\n- **Menu item:** the `jskin-notice-btn` item sits in the \"Joget Skin ▾\" menu and toggles the banners. It only exists while the skin is on and the page has at least one banner. Turning the skin off removes the item and the hiding rule, so Joget's banners look as they normally do.\n- **Wiring:** `manifest.json` loads the script after `pluginalerts.js`, and `toolmenu.js` has `jskin-nb-group` in its item order. I didn't change `pluginalerts.js`, the other menu items or the Chrome build script.\n\nI didn't add a CHANGELOG entry or a docs page, and I didn't bump the version from 1.4.5.",
+ "permission_denials": 4
+}

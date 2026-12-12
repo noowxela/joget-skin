@@ -1,0 +1,76 @@
+diff --git a/hotkeys.js b/hotkeys.js
+index 5a84018..e78c14d 100644
+--- a/hotkeys.js
++++ b/hotkeys.js
+@@ -40,7 +40,7 @@
+       items: [
+         [[MOD, "S"], "保存", "WEB-INF/jsp/cbuilder/base.jsp:110"],
+         [[MOD, "Z"], "撤销", "WEB-INF/jsp/cbuilder/base.jsp:175"],
+-        [isMac ? ["Ctrl", "Shift", "Z"] : ["Ctrl", "Shift", "Z"], isMac ? "重做（Mac 上要按 Control，⌘⇧Z 不会触发）" : "重做", "WEB-INF/jsp/cbuilder/base.jsp:179"],
++        [isMac ? ["⌘", "Shift", "Z"] : ["Ctrl", "Shift", "Z"], isMac ? "重做（Control+Shift+Z 也可以）" : "重做", "WEB-INF/jsp/cbuilder/base.jsp:179"],
+         [[MOD, "C"], "复制选中的元素（有复制按钮的 Builder）", "WEB-INF/jsp/cbuilder/base.jsp:185"],
+         [[MOD, "V"], "粘贴元素", "WEB-INF/jsp/cbuilder/base.jsp:189"],
+         [["Esc"], "关闭快捷导航；没开时关闭属性面板", "builder/builder.js:4558-4565"],
+@@ -145,7 +145,7 @@
+     const c = { ctrl: e.ctrlKey, meta: e.metaKey, alt: e.altKey, shift: e.shiftKey, code: e.code, key: keyLabel(e) };
+     const clash = [[{ ctrl: true, code: "KeyS" }, "保存"], [{ ctrl: true, code: "KeyZ" }, "撤销"], [{ ctrl: true, shift: true, code: "KeyZ" }, "重做"],
+       [{ ctrl: true, code: "KeyC" }, "复制"], [{ ctrl: true, code: "KeyV" }, "粘贴"], [{ meta: true, code: "KeyS" }, "保存"],
+-      [{ meta: true, code: "KeyZ" }, "撤销"], [{ meta: true, code: "KeyC" }, "复制"], [{ meta: true, code: "KeyV" }, "粘贴"]]
++      [{ meta: true, code: "KeyZ" }, "撤销"], [{ meta: true, shift: true, code: "KeyZ" }, "重做"], [{ meta: true, code: "KeyC" }, "复制"], [{ meta: true, code: "KeyV" }, "粘贴"]]
+       .find(([x]) => sameCombo(x, c));
+     if (clash) {
+       renderCustom("和 Joget 的「" + clash[1] + "」冲突，换一个。");
+@@ -200,6 +200,45 @@
+   let busy = false;
+   let scheduled = false;
+ 
++  /* ---------- Mac: ⌘⇧Z -> Joget's own redo ----------
++   * Joget's jquery.hotkeys turns ⌘ into Ctrl but builds "shift+ctrl+z", which never matches the
++   * bound "ctrl+shift+z". We swallow ⌘⇧Z (capture phase, so Joget never sees it) and dispatch ONE
++   * synthetic Ctrl+Shift+Z keydown on the same target, so Joget's own handlers (main page and
++   * canvas iframe, inputs included) do the redo. Checked per event: no reload needed for the skin switch. */
++  const hookedWins = new WeakSet();
++  function onMacRedo(e) {
++    if (!skinOn() || e.type !== "keydown" || e.defaultPrevented) return;
++    if (!e.metaKey || !e.shiftKey || e.ctrlKey || e.altKey || e.code !== "KeyZ") return;
++    if (ROOT.hasAttribute(REC_ATTR)) return; // recording a new combo
++    const t = e.target;
++    if (t && t.closest && t.closest(".cm-editor")) return; // CodeMirror already redoes on ⌘⇧Z itself
++    e.preventDefault();
++    e.stopImmediatePropagation();
++    const w = (t && t.ownerDocument && t.ownerDocument.defaultView) || window;
++    const ne = new w.KeyboardEvent("keydown", {
++      key: "Z", code: "KeyZ", keyCode: 90, which: 90, ctrlKey: true, shiftKey: true, metaKey: false, altKey: false,
++      repeat: e.repeat, bubbles: true, cancelable: true, composed: true, view: w,
++    });
++    try {
++      if (ne.which !== 90) Object.defineProperty(ne, "which", { get: () => 90 });
++      if (ne.keyCode !== 90) Object.defineProperty(ne, "keyCode", { get: () => 90 });
++    } catch (err) { /* ignore */ }
++    (t && t.dispatchEvent ? t : w.document).dispatchEvent(ne);
++  }
++  function hookWindow(w) {
++    if (!w || hookedWins.has(w)) return;
++    hookedWins.add(w);
++    w.addEventListener("keydown", onMacRedo, true);
++  }
++  function hookAll() {
++    hookWindow(window);
++    for (const d of frameDocs()) hookWindow(d.defaultView);
++  }
++  if (isMac) {
++    hookAll();
++    document.addEventListener("load", hookAll, true); // canvas iframe (re)loaded
++  }
++
+   function el(tag, cls, text) {
+     const e = document.createElement(tag);
+     if (cls) {
+@@ -399,6 +438,7 @@
+     busy = true;
+     try {
+       ensureButton();
++      if (isMac) hookAll();
+     } finally {
+       busy = false;
+     }

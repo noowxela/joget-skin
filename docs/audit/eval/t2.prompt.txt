@@ -1,0 +1,11 @@
+On a Mac, ⌘⇧Z does nothing in Joget's builders, while ⌘Z undoes as expected. Joget's own redo shortcut only works with Control+Shift+Z, which Mac users never press.
+
+Make ⌘⇧Z redo on Mac through this extension:
+
+- ⌘⇧Z should do exactly what Joget's own redo shortcut does, everywhere Joget's own redo shortcut works, and only once per press.
+- Control+Shift+Z and ⌘Z keep working exactly as before.
+- Only while the skin is on: with the skin switched off, ⌘⇧Z behaves as plain Joget again. Switching the skin on or off takes effect without a page reload.
+- The shortcut list in the extension's keyboard-shortcut panel should no longer claim that ⌘⇧Z does not work.
+- Everything that already works (the toolbar menu, the other shortcuts, the Chrome build) keeps working. No new dependencies or network calls.
+
+There is no browser or Joget instance available in this session, so make sure it is finished and working before you stop. When you are done, reply with a three-line summary.

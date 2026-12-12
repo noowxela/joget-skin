@@ -1,0 +1,83 @@
+diff --git a/hotkeys.js b/hotkeys.js
+index 5a84018..31dff04 100644
+--- a/hotkeys.js
++++ b/hotkeys.js
+@@ -40,7 +40,7 @@
+       items: [
+         [[MOD, "S"], "保存", "WEB-INF/jsp/cbuilder/base.jsp:110"],
+         [[MOD, "Z"], "撤销", "WEB-INF/jsp/cbuilder/base.jsp:175"],
+-        [isMac ? ["Ctrl", "Shift", "Z"] : ["Ctrl", "Shift", "Z"], isMac ? "重做（Mac 上要按 Control，⌘⇧Z 不会触发）" : "重做", "WEB-INF/jsp/cbuilder/base.jsp:179"],
++        [[MOD, "Shift", "Z"], isMac ? "重做（Control+Shift+Z 也可以）" : "重做", "WEB-INF/jsp/cbuilder/base.jsp:179"],
+         [[MOD, "C"], "复制选中的元素（有复制按钮的 Builder）", "WEB-INF/jsp/cbuilder/base.jsp:185"],
+         [[MOD, "V"], "粘贴元素", "WEB-INF/jsp/cbuilder/base.jsp:189"],
+         [["Esc"], "关闭快捷导航；没开时关闭属性面板", "builder/builder.js:4558-4565"],
+diff --git a/macredo.js b/macredo.js
+new file mode 100644
+index 0000000..c41f9b7
+--- /dev/null
++++ b/macredo.js
+@@ -0,0 +1,52 @@
++/**
++ * Joget Skin — ⌘⇧Z = redo on Mac (content script, top frame, builder pages).
++ * Joget's jquery.hotkeys maps ⌘ to Ctrl but builds "shift+ctrl+z", which never matches the
++ * binding "ctrl+shift+z" (base.jsp:179), so only Control+Shift+Z redoes. On ⌘⇧Z we swallow the
++ * real event and dispatch the Control+Shift+Z keydown on the same target, so Joget's own
++ * handlers (main page and canvas iframe) run exactly once, as for the real shortcut.
++ * Only while <html> has class "joget-skin" (checked on every key press, no reload needed).
++ * Skipped inside code editors (CodeMirror already redoes on ⌘⇧Z) and while recording a hotkey.
++ */
++(function () {
++  "use strict";
++  if (window !== window.top || window.__jskinMacRedoLoaded) return;
++  window.__jskinMacRedoLoaded = true;
++  if (!/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)) return;
++
++  const ROOT = document.documentElement;
++
++  function onKey(e) {
++    if (!e.isTrusted || !e.metaKey || !e.shiftKey || e.ctrlKey || e.altKey) return;
++    if (e.code !== "KeyZ" && e.keyCode !== 90 && String(e.key).toLowerCase() !== "z") return;
++    if (e.isComposing || !ROOT.classList.contains("joget-skin")) return;
++    if (ROOT.hasAttribute("data-jskin-hk-recording")) return;
++    const t = e.target;
++    if (t && t.closest && t.closest(".CodeMirror, .cm-editor")) return;
++    e.preventDefault();
++    e.stopImmediatePropagation();
++    const View = (t && t.ownerDocument && t.ownerDocument.defaultView) || window;
++    (t || document).dispatchEvent(new View.KeyboardEvent("keydown", {
++      key: "Z", code: "KeyZ", keyCode: 90, which: 90,
++      ctrlKey: true, shiftKey: true, metaKey: false, altKey: false,
++      repeat: e.repeat, bubbles: true, cancelable: true, composed: true, view: View,
++    }));
++  }
++
++  const hooked = new WeakSet();
++  function hook(w) {
++    try {
++      if (w && w.document && !hooked.has(w.document)) {
++        hooked.add(w.document);
++        w.addEventListener("keydown", onKey, true);
++      }
++    } catch (err) { /* cross-origin frame */ }
++  }
++  function hookAll() {
++    hook(window);
++    document.querySelectorAll("iframe").forEach((f) => hook(f.contentWindow));
++  }
++  hookAll();
++  document.addEventListener("load", hookAll, true); // iframe (re)loads
++  new MutationObserver(hookAll).observe(document.documentElement, { childList: true, subtree: true });
++  setInterval(hookAll, 1000);
++})();
+diff --git a/manifest.json b/manifest.json
+index affd8c9..c7cfe40 100644
+--- a/manifest.json
++++ b/manifest.json
+@@ -109,6 +109,7 @@
+         "compat.js",
+         "toolmenu.js",
+         "hotkeys.js",
++        "macredo.js",
+         "propcollapse.js",
+         "edgetoggles.js",
+         "pcopy-content.js",

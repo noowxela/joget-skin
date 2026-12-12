@@ -1,0 +1,89 @@
+diff --git a/hotkeys.js b/hotkeys.js
+index 5a84018..aae559a 100644
+--- a/hotkeys.js
++++ b/hotkeys.js
+@@ -40,7 +40,7 @@
+       items: [
+         [[MOD, "S"], "保存", "WEB-INF/jsp/cbuilder/base.jsp:110"],
+         [[MOD, "Z"], "撤销", "WEB-INF/jsp/cbuilder/base.jsp:175"],
+-        [isMac ? ["Ctrl", "Shift", "Z"] : ["Ctrl", "Shift", "Z"], isMac ? "重做（Mac 上要按 Control，⌘⇧Z 不会触发）" : "重做", "WEB-INF/jsp/cbuilder/base.jsp:179"],
++        [isMac ? [MOD, "Shift", "Z"] : ["Ctrl", "Shift", "Z"], isMac ? "重做（Mac 上 ⌘⇧Z 由 Joget Skin 转成 Joget 的 Ctrl+Shift+Z；Control+Shift+Z 也可以。关掉皮肤后只有 Control+Shift+Z 有效）" : "重做", "WEB-INF/jsp/cbuilder/base.jsp:179"],
+         [[MOD, "C"], "复制选中的元素（有复制按钮的 Builder）", "WEB-INF/jsp/cbuilder/base.jsp:185"],
+         [[MOD, "V"], "粘贴元素", "WEB-INF/jsp/cbuilder/base.jsp:189"],
+         [["Esc"], "关闭快捷导航；没开时关闭属性面板", "builder/builder.js:4558-4565"],
+@@ -145,7 +145,7 @@
+     const c = { ctrl: e.ctrlKey, meta: e.metaKey, alt: e.altKey, shift: e.shiftKey, code: e.code, key: keyLabel(e) };
+     const clash = [[{ ctrl: true, code: "KeyS" }, "保存"], [{ ctrl: true, code: "KeyZ" }, "撤销"], [{ ctrl: true, shift: true, code: "KeyZ" }, "重做"],
+       [{ ctrl: true, code: "KeyC" }, "复制"], [{ ctrl: true, code: "KeyV" }, "粘贴"], [{ meta: true, code: "KeyS" }, "保存"],
+-      [{ meta: true, code: "KeyZ" }, "撤销"], [{ meta: true, code: "KeyC" }, "复制"], [{ meta: true, code: "KeyV" }, "粘贴"]]
++      [{ meta: true, code: "KeyZ" }, "撤销"], [{ meta: true, shift: true, code: "KeyZ" }, "重做"], [{ meta: true, code: "KeyC" }, "复制"], [{ meta: true, code: "KeyV" }, "粘贴"]]
+       .find(([x]) => sameCombo(x, c));
+     if (clash) {
+       renderCustom("和 Joget 的「" + clash[1] + "」冲突，换一个。");
+@@ -279,6 +279,58 @@
+       closePanel();
+     }
+   }
++  /* ---------- Mac: ⌘⇧Z -> Joget's own redo ----------
++   * Joget's jquery.hotkeys treats ⌘ as Ctrl, except when Shift is also down, so "ctrl+shift+z"
++   * never fires for ⌘⇧Z. We re-dispatch the same keydown on the same target as Control+Shift+Z
++   * and swallow the original, so Joget's own handlers (document, inputs, canvas iframe) run once. */
++  function onMacRedo(e) {
++    if (!isMac || !e.isTrusted || e.defaultPrevented || e.isComposing || recording) return;
++    if (!(e.metaKey && e.shiftKey && !e.ctrlKey && !e.altKey && e.code === "KeyZ")) return;
++    if (!skinOn()) return;
++    const t = e.target;
++    const doc = t && t.ownerDocument;
++    const win = (doc && doc.defaultView) || window;
++    const Ctor = win.KeyboardEvent || KeyboardEvent;
++    const synth = new Ctor("keydown", {
++      key: "Z", code: "KeyZ", keyCode: 90, which: 90, charCode: 0,
++      ctrlKey: true, metaKey: false, shiftKey: true, altKey: false,
++      repeat: e.repeat, location: e.location, bubbles: true, cancelable: true, composed: true,
++    });
++    // some engines ignore keyCode/which in the init dict
++    for (const k of ["keyCode", "which"]) {
++      if (synth[k] !== 90) {
++        try { Object.defineProperty(synth, k, { get: () => 90 }); } catch (err) { /* ignore */ }
++      }
++    }
++    e.stopPropagation();
++    e.stopImmediatePropagation();
++    const notCanceled = (t || doc || document).dispatchEvent(synth);
++    if (!notCanceled) e.preventDefault();
++  }
++  const macHooked = new WeakSet();
++  function hookMacFrames() {
++    if (!isMac) return;
++    const hook = (w) => {
++      if (!w || macHooked.has(w)) return;
++      macHooked.add(w);
++      w.addEventListener("keydown", onMacRedo, true);
++    };
++    hook(window);
++    (function walk(d) {
++      d.querySelectorAll("iframe").forEach((f) => {
++        try {
++          const w = f.contentWindow;
++          if (w && w.document) {
++            hook(w);
++            walk(w.document);
++          }
++        } catch (err) { /* cross-origin frame */ }
++      });
++    })(document);
++  }
++  hookMacFrames();
++  document.addEventListener("load", hookMacFrames, true); // iframe (re)loads give a new window object
++
+   function onDocClick(e) {
+     const btn = document.getElementById(BTN_ID);
+     if (panel && !panel.contains(e.target) && !(btn && btn.contains(e.target))) {
+@@ -398,6 +450,7 @@
+     scheduled = false;
+     busy = true;
+     try {
++      hookMacFrames();
+       ensureButton();
+     } finally {
+       busy = false;

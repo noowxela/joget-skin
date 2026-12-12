@@ -2,10 +2,18 @@
   "name": "joget-skin",
   "version": "1.4.5",
   "private": true,
+  "engines": {
+    "node": ">=24"
+  },
   "description": "Firefox extension: declutter + layout tweaks for Joget DX 9 (local use).",
   "scripts": {
-    "lint": "npx --yes web-ext lint --self-hosted --source-dir . --ignore-files \"screenshots/**\" \"themes/v1.1-indigo/**\" \"*.zip\" \"node_modules/**\" \"dist/**\" \"savechime-page.js\" \"sign.sh\" \"release.sh\" \"scripts/**\" \"docs/**\" \"tests/**\" \"package.json\" \".env.example\" \"README.md\" \"CHANGELOG.md\"",
+    "test": "node --test \"tests/*.test.mjs\"",
+    "test:e2e": "node tests/run.mjs",
+    "lint": "web-ext lint --self-hosted --source-dir . --ignore-files \"screenshots/**\" \"themes/v1.1-indigo/**\" \"*.zip\" \"node_modules/**\" \"dist/**\" \"savechime-page.js\" \"sign.sh\" \"release.sh\" \"scripts/**\" \"docs/**\" \"tests/**\" \"package.json\" \".env.example\" \"README.md\" \"CHANGELOG.md\"",
     "sign": "bash ./sign.sh",
     "build:chrome": "node scripts/build-chrome.mjs"
+  },
+  "devDependencies": {
+    "web-ext": "10.9.0"
   }
 }
