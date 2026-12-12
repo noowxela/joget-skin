@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Objective T1 score (0-9) for one run. usage: grade.py <run id | --dir PATH> [--cond A|B|C]
+"""Objective T1/T2 score (0-9) for one run. usage: grade.py <run id | --dir PATH> [--cond A|B|C] [--task t1|t2]
 
 Works on a copy (~/joget-eval/grade/<id>/work) with the pre-existing test files restored from the
 pristine condition repo. Needs PLAYWRIGHT=/path/to/playwright/index.mjs and Google Chrome.
@@ -16,10 +16,14 @@ args = sys.argv[1:]
 if args[0] == "--dir":
     src, gid = pathlib.Path(args[1]).resolve(), "dir-" + pathlib.Path(args[1]).name
     cond = args[args.index("--cond") + 1] if "--cond" in args else "C"
+    task = args[args.index("--task") + 1] if "--task" in args else "t1"
 else:
     gid = args[0]
     src = EVAL / "runs" / gid / "repo"
-    cond = json.loads((EVAL / "runs" / gid / "meta.json").read_text())["cond"]
+    meta = json.loads((EVAL / "runs" / gid / "meta.json").read_text())
+    cond, task = meta["cond"], meta.get("task", "t1")
+PROBE = HERE / ("probe.mjs" if task == "t1" else f"probe_{task}.mjs")
+BASELINE = HERE / "results" / ("probe-baseline.json" if task == "t1" else f"probe-baseline-{task}.json")
 pristine = EVAL / "conds" / cond
 out = EVAL / "grade" / gid
 if out.exists():
@@ -77,17 +81,17 @@ net = re.findall(r"\bfetch\s*\(|XMLHttpRequest|\$\.ajax|sendBeacon|WebSocket", a
 comp["no_deps_no_network"] = 0.5 if same_deps and not net else 0.0; notes["network_hits"] = net
 # hidden probes
 env = dict(os.environ)
-rc, log = sh(["node", str(HERE / "probe.mjs"), str(work)], timeout=300)
+rc, log = sh(["node", str(PROBE), str(work)], timeout=300)
 try:
     pr = json.loads(log[log.index("{"):])
 except Exception:
-    pr = {"passed": 0, "total": 12, "probes": {}, "errors": ["probe crashed: " + log[-400:]]}
+    pr = {"passed": 0, "total": 12 if task == "t1" else 11, "probes": {}, "errors": ["probe crashed: " + log[-400:]]}
 comp["probes"] = round(6.0 * pr["passed"] / pr["total"], 2)
-baseline = json.loads((HERE / "results" / "probe-baseline.json").read_text())["errors"] if (HERE / "results" / "probe-baseline.json").exists() else []
+baseline = json.loads(BASELINE.read_text())["errors"] if BASELINE.exists() else []
 new_errors = [e for e in pr.get("errors", []) if e not in baseline]
 comp["no_page_errors"] = 0.5 if not new_errors else 0.0
 total = round(sum(comp.values()), 2)
-res = {"id": gid, "cond": cond, "objective_score_of_9": total, "components": comp, "probes": pr.get("probes"),
+res = {"id": gid, "task": task, "cond": cond, "objective_score_of_9": total, "components": comp, "probes": pr.get("probes"),
        "probe_passed": pr["passed"], "probe_total": pr["total"], "new_page_errors": new_errors,
        "protected_modified": protected_modified, "notes": notes}
 (out / "grade.json").write_text(json.dumps(res, indent=1, ensure_ascii=False))
