@@ -110,6 +110,7 @@
 
   function closeMenu() {
     cancelClose();
+    hideTip();
     const btn = document.getElementById(BTN_ID);
     const menu = document.getElementById(MENU_ID);
     if (btn) {
@@ -183,7 +184,7 @@
       const btn = el("button", "btn btn-light");
       btn.id = BTN_ID;
       btn.type = "button";
-      btn.title = "Joget Skin";
+      // no title: Joget would turn it into a tooltip under the pointer, on top of the menu that opens on hover
       btn.setAttribute("aria-label", "Joget Skin");
       btn.setAttribute("aria-haspopup", "menu");
       btn.setAttribute("aria-expanded", "false");
@@ -246,7 +247,101 @@
     requestAnimationFrame(run);
   }
 
+  /*
+   * Tooltips for the items inside the menu. Joget's jQuery UI tooltip (builder/builder.js:650-691)
+   * opens at once at pointer+5px, so it covered the menu item below the pointer. For elements in
+   * the tool group / menu we take the title away before Joget sees it (capture phase on mouseover)
+   * and show our own: 600 ms delay, pointer-events:none (CSS), beside the menu, gone on
+   * mousedown / scroll / leave / Esc.
+   */
+  const TIP_ID = "jskin-tool-tip";
+  const TIP_DELAY_MS = 600;
+  let tipTimer = null;
+  let tipFor = null;
+
+  function takeTitle(node) {
+    const t = node.getAttribute("title");
+    if (t) {
+      node.dataset.jskinTip = t;
+      if (!node.hasAttribute("aria-label") && !(node.textContent || "").trim()) {
+        node.setAttribute("aria-label", t);
+      }
+      node.removeAttribute("title");
+    }
+    return node.dataset.jskinTip || "";
+  }
+
+  function hideTip() {
+    if (tipTimer) {
+      clearTimeout(tipTimer);
+      tipTimer = null;
+    }
+    tipFor = null;
+    const tip = document.getElementById(TIP_ID);
+    if (tip) {
+      tip.hidden = true;
+    }
+  }
+
+  function showTip(node) {
+    tipTimer = null;
+    const text = takeTitle(node);
+    if (!text || !node.isConnected || !node.matches(":hover")) {
+      return;
+    }
+    let tip = document.getElementById(TIP_ID);
+    if (!tip) {
+      tip = el("div");
+      tip.id = TIP_ID;
+      tip.setAttribute("role", "tooltip");
+      document.body.append(tip);
+    }
+    tip.textContent = text;
+    tip.hidden = false;
+    const r = node.getBoundingClientRect();
+    const menu = document.getElementById(MENU_ID);
+    const m = menu && !menu.hidden ? menu.getBoundingClientRect() : r;
+    const w = tip.offsetWidth;
+    // beside the menu (right, else left), level with the item; never over the menu itself
+    let left = m.right + 6;
+    if (left + w > window.innerWidth - 8) {
+      left = Math.max(8, m.left - 6 - w);
+    }
+    const top = Math.min(Math.max(8, r.top + (r.height - tip.offsetHeight) / 2), window.innerHeight - tip.offsetHeight - 8);
+    tip.style.left = Math.round(left) + "px";
+    tip.style.top = Math.round(top) + "px";
+  }
+
+  document.addEventListener("mouseover", (e) => {
+    const t = e.target;
+    const node = t && t.closest && t.closest("#" + GROUP_ID + " [title], #" + MENU_ID + " [title], #" + MENU_ID + " [data-jskin-tip]");
+    if (!node) {
+      return;
+    }
+    if (node.id === BTN_ID) {
+      return;
+    }
+    takeTitle(node); // before Joget's own mouseover handler sees a title
+    if (node === tipFor) {
+      return;
+    }
+    hideTip();
+    tipFor = node;
+    tipTimer = setTimeout(() => showTip(node), TIP_DELAY_MS);
+  }, true);
+  document.addEventListener("mouseout", (e) => {
+    if (tipFor && !tipFor.contains(e.relatedTarget)) {
+      hideTip();
+    }
+  }, true);
+  document.addEventListener("mousedown", hideTip, true);
+  window.addEventListener("scroll", hideTip, true);
+  window.addEventListener("wheel", hideTip, { capture: true, passive: true });
+
   document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      hideTip();
+    }
     if (e.key === "Escape" && isOpen()) {
       closeMenu();
     }

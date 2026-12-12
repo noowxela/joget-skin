@@ -22,6 +22,7 @@ SHOTS=../joget-skin-shots node tests/run.mjs   # 顺便截图（失败时也会�
 | `JOGET_USER` / `JOGET_PASS` | `admin` / `admin` | 本机演示实例的账号；别的实例请用环境变量传入 |
 | `JOGET_APP` / `JOGET_APP_VERSION` | `crm` / `1` | 用哪个演示 app |
 | `SHOTS` | （不截图） | 截图目录 |
+| `PW_CHANNEL` | （Playwright 自带的 Chromium） | 例如 `chrome`：用系统装的 Chrome，不必下载 Playwright 的浏览器 |
 | `PLAYWRIGHT` | `import("playwright")` | 解析不到时，指向 playwright 的 `index.mjs`（或在仓库里 `npm i --no-save playwright`） |
 
 需要：Node 24（见 `.nvmrc`）、Playwright 带 Chromium、Joget 在跑并有 crm 演示 app（有 `crm_account` 表单）。

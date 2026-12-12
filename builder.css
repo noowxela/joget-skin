@@ -325,6 +325,10 @@ html.joget-skin body#cbuilder.preview #jskin-left-handle,
 html.joget-skin body#cbuilder.preview #jskin-qn-handle {
   display: none !important;
 }
+/* Design view only: Joget's switchView adds "<view>-builder-view" to <body> for every other view (Settings = properties-builder-view, Preview, Data Binder, ...) and removes it for Design (builder/builder.js:2892,2934) */
+html.joget-skin body[class*="-builder-view"] #jskin-left-handle {
+  display: none !important;
+}
 /* hidden but still "visible" to jQuery: Joget's button handler only runs when $(btn).is(":visible") (builder/builder.js:1013) */
 html.joget-skin.jskin-edge-handles #left-panel-toogle {
   opacity: 0 !important;
@@ -852,6 +856,28 @@ html.joget-skin #jskin-tool-btn .jskin-tool-caret,
 html.joget-skin #jskin-tool-btn .jskin-tool-btn-text {
   pointer-events: none;
 }
+/* our own delayed tooltip for the menu items (toolmenu.js); never takes the mouse */
+html.joget-skin #jskin-tool-tip {
+  position: fixed;
+  z-index: 10060;
+  max-width: 260px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: #212529;
+  color: #fff;
+  font-size: 12px;
+  line-height: 1.3;
+  width: max-content;
+  white-space: normal;
+  pointer-events: none;
+}
+html.joget-skin #jskin-tool-tip[hidden] {
+  display: none !important;
+}
+/* Joget's own jQuery UI tooltip is placed at the pointer (+5,+5) (builder/builder.js:673-677) and used to sit on top of what was just hovered */
+html.joget-skin .ui-tooltip {
+  pointer-events: none !important;
+}
 html.joget-skin #jskin-tool-menu {
   position: fixed;
   z-index: 10050;
@@ -909,4 +935,68 @@ html.joget-skin #jskin-tool-menu .btn i {
 }
 html.joget-skin #jskin-tool-menu .jskin-tool-label {
   flex: 1;
+}
+
+/* ---------- participant lane reorder (lanereorder-page.js) ----------
+ * Overlay over #builder_canvas: a grip at each lane's top-left corner; drag it up / down to reorder the lanes.
+ * Joget's own SVG is not touched, so its re-renders cannot remove the grips. */
+html.joget-skin #jskin-lane-layer {
+  position: fixed;
+  z-index: 8;
+  overflow: hidden;
+  pointer-events: none;
+}
+html.joget-skin body[class*="-builder-view"] #jskin-lane-layer {
+  display: none !important;
+}
+html.joget-skin #jskin-lane-layer .jskin-lane-grip {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #c5ccd6;
+  border-radius: 6px;
+  background: #f1f3f5;
+  color: #495057;
+  font-size: 16px;
+  line-height: 1;
+  opacity: 0.55;
+  cursor: grab;
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+}
+html.joget-skin #jskin-lane-layer .jskin-lane-grip[hidden] {
+  display: none !important;
+}
+html.joget-skin #jskin-lane-layer .jskin-lane-grip:hover,
+html.joget-skin #jskin-lane-layer .jskin-lane-grip.jskin-dragging {
+  opacity: 1;
+  background: #dbe4ff;
+  color: #3b5bdb;
+  border-color: #91a7ff;
+}
+html.joget-skin #jskin-lane-layer .jskin-lane-grip.jskin-dragging {
+  cursor: grabbing;
+}
+html.joget-skin #jskin-lane-layer .jskin-lane-ghost {
+  position: absolute;
+  box-sizing: border-box;
+  border: 2px dashed #3b5bdb;
+  background: rgba(59, 91, 219, 0.08);
+  pointer-events: none;
+}
+html.joget-skin #jskin-lane-layer .jskin-lane-line {
+  position: absolute;
+  height: 3px;
+  background: #3b5bdb;
+  border-radius: 2px;
+  pointer-events: none;
+}
+html.joget-skin #jskin-lane-layer .jskin-lane-line[hidden] {
+  display: none !important;
 }

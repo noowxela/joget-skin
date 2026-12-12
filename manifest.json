@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Joget Skin (builder + userview)",
-  "version": "1.4.5",
+  "version": "1.4.6",
   "description": "Declutter tweaks, App Composer layout, optional Indigo theme and a save chime for Joget DX 9 builders and userview pages (toggleable).",
   "icons": {
     "16": "icons/fox-16.png",
@@ -113,6 +113,7 @@
         "edgetoggles.js",
         "pcopy-content.js",
         "ucopy-content.js",
+        "lanereorder.js",
         "canvasctl.js",
         "pluginalerts.js"
       ],
@@ -124,7 +125,8 @@
     {
       "resources": [
         "pcopy-page.js",
-        "ucopy-page.js"
+        "ucopy-page.js",
+        "lanereorder-page.js"
       ],
       "matches": [
         "*://*/jw/*"
