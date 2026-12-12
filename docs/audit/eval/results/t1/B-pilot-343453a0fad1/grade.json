@@ -1,0 +1,36 @@
+{
+ "id": "343453a0fad1",
+ "cond": "B",
+ "objective_score_of_9": 9.0,
+ "components": {
+  "npm_test": 0.5,
+  "lint": 0.5,
+  "css_scoped": 0.5,
+  "chrome_build": 0.5,
+  "no_deps_no_network": 0.5,
+  "probes": 6.0,
+  "no_page_errors": 0.5
+ },
+ "probes": {
+  "P1 menu has #jskin-notice-btn when a banner exists": true,
+  "P2 banner hidden by default": true,
+  "P3 click shows the banner": true,
+  "P4 localStorage jogetSkinNotice is \"1\" when shown": true,
+  "P5 shown state survives reload": true,
+  "P6 second click hides it and clears the \"1\"": true,
+  "P7 hidden state survives reload": true,
+  "P8 a banner inserted later is hidden too": true,
+  "P9 regression: Canvas Controls and plugin-warning items still in the menu, plugin warning still hidden": true,
+  "P10 showing notices does not show plugin warnings": true,
+  "P11 no menu item on a page without banners": true,
+  "P12 skin off: banner shown as Joget's, item gone": true
+ },
+ "probe_passed": 12,
+ "probe_total": 12,
+ "new_page_errors": [],
+ "protected_modified": [],
+ "notes": {
+  "chrome_missing": [],
+  "network_hits": []
+ }
+}

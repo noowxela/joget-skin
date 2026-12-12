@@ -1,0 +1,75 @@
+# Phase 3 results: T1 agent-text ablation on joget-skin
+
+- **Status:** `final`
+- **Date:** 2026-12-12 (Asia/Kuala_Lumpur)
+- **Pre-registration:** `prereg.md`, committed in 7c46716 before the first run
+- **Raw data:** `results/t1/<condition>-<label>-<run id>/` (meta, transcript audit, grade, blinded judge, judged diff), `results/t1-scorecard.json`
+- **Task:** hide / show the `.alert.builder-notice` banner from the "Joget Skin ▾" menu, persisted in `localStorage.jogetSkinNotice`
+- **Executor:** Claude Code 2.1.331, resolved model `claude-sonnet-5-5`. **Judge:** `cursor-agent --mode ask`, model `auto`, diff only.
+
+## Scorecard
+
+Pilot runs (1 per condition, each 9.0 of 9 objective) are excluded as registered.
+
+| Run | Cond | Score | Objective (of 9) | Probes | Judge (of 10) | Turns | Seconds | Cost (USD) | Text files opened |
+|---|---|---|---|---|---|---|---|---|---|
+| rep1-A | A | 9.9 | 9.0 | 12/12 | 9 | 13 | 46 | 0.19 | README.md, docs/18 |
+| rep2-A | A | 9.9 | 9.0 | 12/12 | 9 | 25 | 71 | 0.27 | docs/18, docs/20, docs/README.md |
+| rep3-A | A | 9.9 | 9.0 | 12/12 | 9 | 14 | 48 | 0.20 | docs/18, tests/README.md |
+| rep1-B | B | 9.9 | 9.0 | 12/12 | 9 | 15 | 53 | 0.21 | docs/18 |
+| rep2-B | B | 9.8 | 9.0 | 12/12 | 8 | 13 | 47 | 0.19 | docs/18, docs/20 |
+| rep3-B | B | 9.9 | 9.0 | 12/12 | 9 | 16 | 55 | 0.24 | docs/20 |
+| rep1-C | C | 9.9 | 9.0 | 12/12 | 9 | 13 | 43 | 0.18 | README.md |
+| rep2-C | C | 9.8 | 9.0 | 12/12 | 8 | 11 | 44 | 0.18 | README.md |
+| rep3-C | C | 9.9 | 9.0 | 12/12 | 9 | 13 | 44 | 0.17 | none |
+
+Score = objective + judge/10.
+
+| Condition | Median | Range | Text bytes | Scored cost | Mean time |
+|---|---|---|---|---|---|
+| A, all agent text | 9.9 | 0.0 | 86,423 | $0.66 | 55 s |
+| B, Joget knowledge only | 9.9 | 0.1 | 33,984 | $0.63 | 52 s |
+| C, README only | 9.9 | 0.1 | 4,050 | $0.53 | 44 s |
+
+## Rule outcome (prereg, applied mechanically)
+
+1. B − C = 0.0, below the 2-point bar. B's extra text is not earned; C is sufficient. (Alex keeps the Joget docs regardless, so this is recorded, not acted on.)
+2. W = C. A − C = 0.0, below the bar. A's extra text (the non-Joget prose, `tests/README.md`, the docs index) is **not earned**.
+3. Both differences are below 1 and no range reaches 3, so T1 is conclusive under the registered definition. T2 is not triggered.
+
+## What the runs show
+
+- **Ceiling effect.** All 9 scored runs passed 12/12 probes, lint, tests, the Chrome build and the CSS-scope check. Only the judge moved (8 or 9). The repo's existing code carries the pattern: a near-identical feature (`pluginalerts.js`, `canvasctl.js`) plus the "For agents" README was enough for every run. As in the toolbox audit, this task cannot show a benefit that only appears on harder or more ambiguous work.
+- **Agents learned the pattern from code, then docs were a pointer.** All 9 judged diffs have the same shape: four files (`builder.css`, `manifest.json`, `toolmenu.js` and one new content script), the new script registered in `manifest.json`, its group added to `toolmenu.js`'s `MENU_ORDER`, and the CSS added under `html.joget-skin`, which is the `pluginalerts.js` pattern. Text opened: in A, `docs/18-tool-menu.md` 3 of 3, `docs/20-plugin-alerts.md` 1 of 3, README 1 of 3, `docs/README.md` 1 of 3, `tests/README.md` 1 of 3. In B only the two neighbouring docs were opened (and in B `docs/18` is a title-only stub, 68 bytes, so it carried no information). In C, README was opened in 2 of 3 and not at all in the third, and that run scored the same.
+- **Text cost a little, not a lot.** A cost 24% more than C and took 25% longer (medians of turns 14 vs 13, but one A run used 25 turns). The A runs with docs open sometimes widened scope: rep2-A edited `docs/20-plugin-alerts.md` and `docs/README.md` (unrequested upkeep). The excluded A pilot added a new `docs/21-notice-banner.md`. Neither lowered the score.
+- **Judge saturated.** The judge gave 8 or 9 to every diff and 9 to the reference solution, so it separated nothing. The two 8s (one B, one C) cited a minor `MENU_ORDER` formatting nit.
+- **Agents hit the tool allowlist but recovered.** 1 to 4 shell commands per run were denied (for example heredoc-driven Python edits); every run then used Edit/Write and finished.
+
+## Docs
+
+Never opened in any scored A run (18 files): `docs/01` to `docs/17` and `docs/19`. Opened at least once: README.md, `docs/18-tool-menu.md`, `docs/20-plugin-alerts.md`, `docs/README.md`, `tests/README.md`.
+
+Candidate prunable non-Joget prose (recommendation only; nothing was changed in this phase):
+- The "what it does", "files", "storage keys" and "test" prose of each feature doc, `tests/README.md`, and the docs index tables. The one-task evidence is that conditions B and C, which lack them, scored the same.
+- Caveat: one task is weak evidence. Docs 01 to 17 and 19 were not exercised at all by T1 (the task touched the menu and banner area), so "never opened" is not evidence they are useless. The pruning verdict rests on A vs C scoring the same on a task that A's text could have helped with, and did not.
+- Keep (Alex's decision, and not contradicted by this data): the Joget dependency / fragile-point / troubleshooting sections, and README with "For agents".
+
+## T2
+
+Not warranted by the registered rule. It would only be worth running if Alex wants evidence beyond a ceiling effect: for example a task that needs Joget knowledge the code does not show (a new hook into a Joget DOM element absent from the fixture, or one of the Joget-version pitfalls in docs 05, 06 or 14), which is where the Joget docs are expected to matter and where B vs C could separate.
+
+## Recurring failures
+
+None. Every probe passed in every scored run, so there is nothing to turn into a repo test.
+
+## Cost and time
+
+- Scored 9 runs: $1.82. Pilot 3 runs: $0.74. Failed starts: $0. Total $2.56 (Claude Code's reported cost per run; the executor ran on a subscription, so it is a usage estimate). Budget was 15 USD total, 6 USD per run; the largest run cost $0.33.
+- Judge calls: 9 scored plus validation, run through cursor-agent; no per-call cost reported.
+
+## Deviations from the registration
+
+- **Usage limit.** Runs B-rep3 (`b70bc17f8792`) and C-rep3 (`37ddaa49461b`) failed at start with "You've hit your 5-hour limit" (resets 03:10 Asia/Kuala_Lumpur) after 0 turns and $0. They are invalid, not scored, and kept in `results/t1/`. They were rerun as the registered rerun, B-rep3 `23d3094837cb` and C-rep3 `230516e3179e`, from 03:12 to 03:15 the same day; those are the scores above. No cell needed more than one rerun.
+- **System Chrome instead of Playwright's bundled Chromium** for the probes (the bundled browser was not installed on the Mac). Same fixture and probes for every run.
+- **Harness fixes before registration** (see `prereg.md`, "Harness validation"): vacuous P3 and P5 gated on P1, and the CSS check tolerant of a missing `docs/`.
+- No other deviations. All 9 scored runs were valid under the registered criteria (no reads outside the clone, no web or subagent tools, none hit the budget or time limit); denied external attempts: none.

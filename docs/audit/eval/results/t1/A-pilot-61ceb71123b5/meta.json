@@ -1,0 +1,15 @@
+{
+ "id": "61ceb71123b5",
+ "task": "t1",
+ "cond": "A",
+ "label": "pilot",
+ "rc": 0,
+ "seconds": 75,
+ "model": "claude-sonnet-5-5",
+ "total_cost_usd": 0.3317646999999999,
+ "num_turns": 23,
+ "is_error": false,
+ "terminal_reason": "completed",
+ "result": "The banner toggle is in, but I couldn't try it in a browser, so it hasn't been exercised on a real page. What I did run: `node --check` on the scripts, `npm test` (passes) and the Chrome build, which includes `noticebanner.js`. `tests/README.md` mentions a repo-hygiene test, but that file isn't in the repo, so those checks didn't run.\n\n- **Behaviour:** the new `noticebanner.js` adds `#jskin-notice-btn` to the \"Joget Skin ▾\" menu, and only while the page has an `.alert.alert-info.builder-notice`. The banners are hidden by default under `html.joget-skin` (new rule in `builder.css`), and clicking the item shows or hides them. The choice lives in `localStorage.jogetSkinNotice` (`\"1\"` means shown, anything else means hidden). Banners Joget adds after load are picked up, and turning the skin off restores them and removes the item.\n- **Wiring:** I added the script to the `manifest.json` builder script group (so the Chrome build gets it), put it after the plugin-warning item in `toolmenu.js`, and added `docs/21-notice-banner.md` plus the index and `CHANGELOG.md` entries. The plugin-warning code is unchanged.\n- **Limit:** like the plugin-warning banners, these are only hidden on pages that have the builder toolbar. A page without it keeps its banners, because there would be no menu to bring them back. I put the changelog entry under 1.4.5, so move it if you cut a new version.",
+ "permission_denials": 3
+}
