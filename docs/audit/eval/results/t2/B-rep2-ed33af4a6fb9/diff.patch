@@ -1,0 +1,88 @@
+diff --git a/hotkeys.js b/hotkeys.js
+index 5a84018..772c7ab 100644
+--- a/hotkeys.js
++++ b/hotkeys.js
+@@ -8,7 +8,8 @@
+  *
+  * - Active only while <html> has class "joget-skin" (popup on/off switch).
+  * - Joget re-renders the toolbar on SPA navigation; a MutationObserver puts the button back.
+- * - Never listens to keys while the panel is closed. While open, only Esc is handled
++ * - Mac only: ⌘⇧Z is re-sent as Joget's own Ctrl+Shift+Z redo while the skin is on (see onRedoKey).
++ * - Otherwise never listens to keys while the panel is closed. While open, only Esc is handled
+  *   (closes the panel and stops Joget from also closing the property editor).
+  */
+ (function () {
+@@ -40,7 +41,7 @@
+       items: [
+         [[MOD, "S"], "保存", "WEB-INF/jsp/cbuilder/base.jsp:110"],
+         [[MOD, "Z"], "撤销", "WEB-INF/jsp/cbuilder/base.jsp:175"],
+-        [isMac ? ["Ctrl", "Shift", "Z"] : ["Ctrl", "Shift", "Z"], isMac ? "重做（Mac 上要按 Control，⌘⇧Z 不会触发）" : "重做", "WEB-INF/jsp/cbuilder/base.jsp:179"],
++        [isMac ? ["⌘", "Shift", "Z"] : ["Ctrl", "Shift", "Z"], isMac ? "重做（Joget 自己只认 Control+Shift+Z，⌘⇧Z 由本扩展转成它；Control+Shift+Z 照常可用）" : "重做", "WEB-INF/jsp/cbuilder/base.jsp:179"],
+         [[MOD, "C"], "复制选中的元素（有复制按钮的 Builder）", "WEB-INF/jsp/cbuilder/base.jsp:185"],
+         [[MOD, "V"], "粘贴元素", "WEB-INF/jsp/cbuilder/base.jsp:189"],
+         [["Esc"], "关闭快捷导航；没开时关闭属性面板", "builder/builder.js:4558-4565"],
+@@ -145,7 +146,7 @@
+     const c = { ctrl: e.ctrlKey, meta: e.metaKey, alt: e.altKey, shift: e.shiftKey, code: e.code, key: keyLabel(e) };
+     const clash = [[{ ctrl: true, code: "KeyS" }, "保存"], [{ ctrl: true, code: "KeyZ" }, "撤销"], [{ ctrl: true, shift: true, code: "KeyZ" }, "重做"],
+       [{ ctrl: true, code: "KeyC" }, "复制"], [{ ctrl: true, code: "KeyV" }, "粘贴"], [{ meta: true, code: "KeyS" }, "保存"],
+-      [{ meta: true, code: "KeyZ" }, "撤销"], [{ meta: true, code: "KeyC" }, "复制"], [{ meta: true, code: "KeyV" }, "粘贴"]]
++      [{ meta: true, code: "KeyZ" }, "撤销"], [{ meta: true, shift: true, code: "KeyZ" }, "重做"], [{ meta: true, code: "KeyC" }, "复制"], [{ meta: true, code: "KeyV" }, "粘贴"]]
+       .find(([x]) => sameCombo(x, c));
+     if (clash) {
+       renderCustom("和 Joget 的「" + clash[1] + "」冲突，换一个。");
+@@ -279,6 +280,47 @@
+       closePanel();
+     }
+   }
++  /* ---------- Mac: ⌘⇧Z → Joget's own redo (Ctrl+Shift+Z) ----------
++   * Joget's jquery.hotkeys does not match ⌘+Shift+Z. We stop that event and re-send the same key
++   * as Ctrl+Shift+Z to the same target, so whatever Joget bound to Ctrl+Shift+Z (document, canvas
++   * iframe, inputs) runs exactly once. The re-sent event has metaKey=false, so it is not caught again.
++   * Skin state is read on every key press, so switching the skin needs no reload. */
++  function onRedoKey(e) {
++    if (!isMac || !e.isTrusted || e.isComposing) return;
++    if (!e.metaKey || !e.shiftKey || e.ctrlKey || e.altKey) return;
++    if (!(e.code === "KeyZ" || e.keyCode === 90)) return;
++    if (!skinOn() || !onPage() || ROOT.hasAttribute(REC_ATTR)) return;
++    const t = e.target;
++    if (!t || !t.dispatchEvent) return;
++    e.stopImmediatePropagation(); // Joget never sees the ⌘ version
++    const re = new KeyboardEvent("keydown", {
++      key: "Z", code: "KeyZ", keyCode: 90, which: 90, charCode: 0,
++      ctrlKey: true, shiftKey: true, metaKey: false, altKey: false, repeat: e.repeat,
++      bubbles: true, cancelable: true, composed: true,
++    });
++    if (t.dispatchEvent(re) === false) e.preventDefault();
++  }
++  const redoHooked = new WeakSet();
++  function hookRedoFrames(doc) {
++    doc.querySelectorAll("iframe").forEach((f) => {
++      try {
++        const w = f.contentWindow;
++        if (w && w.document) {
++          if (!redoHooked.has(w)) {
++            redoHooked.add(w);
++            w.addEventListener("keydown", onRedoKey, true);
++          }
++          hookRedoFrames(w.document);
++        }
++      } catch (err) { /* cross-origin frame */ }
++    });
++  }
++  if (isMac) {
++    window.addEventListener("keydown", onRedoKey, true);
++    window.addEventListener("load", () => hookRedoFrames(document), true); // iframe (re)loads
++    setInterval(() => hookRedoFrames(document), 1000);
++  }
++
+   function onDocClick(e) {
+     const btn = document.getElementById(BTN_ID);
+     if (panel && !panel.contains(e.target) && !(btn && btn.contains(e.target))) {
+@@ -398,6 +440,7 @@
+     scheduled = false;
+     busy = true;
+     try {
++      if (isMac) hookRedoFrames(document);
+       ensureButton();
+     } finally {
+       busy = false;

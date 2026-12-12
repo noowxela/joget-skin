@@ -54,9 +54,53 @@ Candidate prunable non-Joget prose (recommendation only; nothing was changed in 
 - Caveat: one task is weak evidence. Docs 01 to 17 and 19 were not exercised at all by T1 (the task touched the menu and banner area), so "never opened" is not evidence they are useless. The pruning verdict rests on A vs C scoring the same on a task that A's text could have helped with, and did not.
 - Keep (Alex's decision, and not contradicted by this data): the Joget dependency / fragile-point / troubleshooting sections, and README with "For agents".
 
-## T2
+## T2 (run after Alex's go-ahead, 2026-12-12)
 
-Not warranted by the registered rule. It would only be worth running if Alex wants evidence beyond a ceiling effect: for example a task that needs Joget knowledge the code does not show (a new hook into a Joget DOM element absent from the fixture, or one of the Joget-version pitfalls in docs 05, 06 or 14), which is where the Joget docs are expected to matter and where B vs C could separate.
+Design and validation: [prereg-t2.md](prereg-t2.md), committed before any run.
+
+- Task: make ⌘⇧Z redo on Mac. It needs a doc 11 fact that the code does not show: Joget binds `ctrl+shift+z` with jQuery.hotkeys on the page and the canvas iframe, inputs included, and ⌘ becomes `shift+ctrl+z`.
+- That fact is in A only.
+- Probes ran in a real isolated world against a fixture modelled on jw.war 9.1.2.
+
+| Cond | rep1 | rep2 | rep3 | Median | Range |
+|---|---|---|---|---|---|
+| A (all text) | 9.8 | 9.9 | 9.8 | **9.8** | 0.1 |
+| B (Joget sections) | 9.9 | 9.8 | 9.8 | **9.8** | 0.1 |
+| C (README only) | 9.8 | 9.8 | 9.8 | **9.8** | 0.0 |
+
+- Objective score: 9.0/9 and 11/11 probes in every run. Judge scores: 8 or 9.
+- Every run used the same mechanism: swallow ⌘⇧Z in the capture phase on the page and the same-origin canvas iframe, then dispatch a synthetic `ctrl+shift+z` keydown with `keyCode` 90.
+- That is the one dispatch form that works with jquery.hotkeys, which reads `event.which`. The C runs got there from the code alone: the hotkeys panel text, `frameDocs()` in `hotkeys.js`, and the clash list.
+
+Rule outcome:
+
+- B − C = 0.0, so B's extra text is not earned.
+- A − C = 0.0, so A's extra text is not earned.
+- Conclusive: no difference reached 1, and no range reached 3.
+
+Docs opened:
+
+- `docs/11-hotkeys.md`: A 1/3, B 2/3.
+- Two A runs and one B run opened no docs at all.
+- Six of the nine runs edited doc 11's shortcut table to match the change.
+
+Reading:
+
+- T2 also hit the ceiling. The code here is commented densely enough (Joget source refs and pitfalls inline) that a strong agent recovers the Joget behaviour without the docs.
+- This does not show the Joget docs are useless. It shows that for these two tasks they were not needed.
+- Per prereg rule 4 and Alex's decision, the Joget dependency, fragile-point and troubleshooting sections stay.
+- Doc 11's binding notes stay too: they are Joget knowledge, kept regardless of this result.
+
+Cost:
+
+- 9 runs, $2.58 (largest $0.46), within the $8 T2 cap.
+- Judge calls went through cursor-agent and report no per-call cost.
+- No usage-limit hits, no reruns, no invalid runs, no denied external attempts.
+
+T2 deviations:
+
+- The Mac went offline during the first gold judge check (validation only, before registration). It was rerun with the same result: 9.
+- The probes need Chrome DevTools Protocol isolated worlds, so Chrome only. Same fixture and probes for every run.
 
 ## Recurring failures
 

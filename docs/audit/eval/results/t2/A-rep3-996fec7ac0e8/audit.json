@@ -1,0 +1,66 @@
+{
+ "id": "996fec7ac0e8",
+ "cond": "A",
+ "text_files_in_cond": [
+  "README.md",
+  "docs/01-content-js.md",
+  "docs/02-builder-css-declutter.md",
+  "docs/03-indigo-theme.md",
+  "docs/04-userview-css.md",
+  "docs/05-composer.md",
+  "docs/06-save-chime.md",
+  "docs/07-popup.md",
+  "docs/08-left-panel-toggle.md",
+  "docs/09-quick-nav.md",
+  "docs/10-canvas-centering.md",
+  "docs/11-hotkeys.md",
+  "docs/12-property-collapse.md",
+  "docs/13-property-rows.md",
+  "docs/14-process-copy.md",
+  "docs/15-auto-update.md",
+  "docs/16-userview-copy.md",
+  "docs/17-canvas-controls.md",
+  "docs/18-tool-menu.md",
+  "docs/19-chrome.md",
+  "docs/20-plugin-alerts.md",
+  "docs/README.md",
+  "tests/README.md"
+ ],
+ "auto_loaded": [],
+ "opened": [
+  "tests/README.md"
+ ],
+ "searched_or_listed_only": [
+  "docs/11-hotkeys.md"
+ ],
+ "never_touched": [
+  "README.md",
+  "docs/01-content-js.md",
+  "docs/02-builder-css-declutter.md",
+  "docs/03-indigo-theme.md",
+  "docs/04-userview-css.md",
+  "docs/05-composer.md",
+  "docs/06-save-chime.md",
+  "docs/07-popup.md",
+  "docs/08-left-panel-toggle.md",
+  "docs/09-quick-nav.md",
+  "docs/10-canvas-centering.md",
+  "docs/12-property-collapse.md",
+  "docs/13-property-rows.md",
+  "docs/14-process-copy.md",
+  "docs/15-auto-update.md",
+  "docs/16-userview-copy.md",
+  "docs/17-canvas-controls.md",
+  "docs/18-tool-menu.md",
+  "docs/19-chrome.md",
+  "docs/20-plugin-alerts.md",
+  "docs/README.md"
+ ],
+ "leaks": [],
+ "denied_external_attempts": [],
+ "tool_calls": {
+  "Bash": 8,
+  "Edit": 7
+ },
+ "valid": true
+}
