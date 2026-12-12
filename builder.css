@@ -325,6 +325,10 @@ html.joget-skin body#cbuilder.preview #jskin-left-handle,
 html.joget-skin body#cbuilder.preview #jskin-qn-handle {
   display: none !important;
 }
+/* Design view only: Joget's switchView adds "<view>-builder-view" to <body> for every other view (Settings = properties-builder-view, Preview, Data Binder, ...) and removes it for Design (builder/builder.js:2892,2934) */
+html.joget-skin body[class*="-builder-view"] #jskin-left-handle {
+  display: none !important;
+}
 /* hidden but still "visible" to jQuery: Joget's button handler only runs when $(btn).is(":visible") (builder/builder.js:1013) */
 html.joget-skin.jskin-edge-handles #left-panel-toogle {
   opacity: 0 !important;
@@ -851,6 +855,28 @@ html.joget-skin #jskin-tool-btn i,
 html.joget-skin #jskin-tool-btn .jskin-tool-caret,
 html.joget-skin #jskin-tool-btn .jskin-tool-btn-text {
   pointer-events: none;
+}
+/* our own delayed tooltip for the menu items (toolmenu.js); never takes the mouse */
+html.joget-skin #jskin-tool-tip {
+  position: fixed;
+  z-index: 10060;
+  max-width: 260px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: #212529;
+  color: #fff;
+  font-size: 12px;
+  line-height: 1.3;
+  width: max-content;
+  white-space: normal;
+  pointer-events: none;
+}
+html.joget-skin #jskin-tool-tip[hidden] {
+  display: none !important;
+}
+/* Joget's own jQuery UI tooltip is placed at the pointer (+5,+5) (builder/builder.js:673-677) and used to sit on top of what was just hovered */
+html.joget-skin .ui-tooltip {
+  pointer-events: none !important;
 }
 html.joget-skin #jskin-tool-menu {
   position: fixed;

@@ -4,6 +4,12 @@ Joget Skin 的用户可见变更，按版本从新到旧排列。日期为马来
 
 1.4.1 起可在 [GitHub Pages](https://noowxela.github.io/joget-skin/) 查看本页，也可直接阅读仓库里的这份文件。
 
+## Unreleased
+
+### 修复
+- 左侧面板的把手不再浮在 Builder 的 Settings（设置）页中间，只在 Design 视图显示。
+- 「Joget Skin ▾」菜单的提示不再盖住菜单项：悬停约 0.6 秒才出现，放在菜单旁边，点击、滚动或移开就消失；Joget 自带的提示也不再拦截鼠标。
+
 ## 1.4.5 — 2026-12-03
 
 ### 新增

@@ -1620,8 +1620,57 @@ test("toolbar menu: one button holds process items, hover/click/Esc, UI builder 
   return "process: cc + hotkeys + process copy; Esc/click toggle; UI builder swaps in UI copy; skin off removes menu";
 });
 
+test("left-panel handle: only on the Design view (hidden on Settings / Preview, back on Design)", async (page) => {
+  await open(page, urls.form, "#main-button-group");
+  await inject(page);
+  const disp = () => page.evaluate(() => { const h = document.getElementById("jskin-left-handle"); return h ? getComputedStyle(h).display : "absent"; });
+  const seen = ["design:" + (await disp())];
+  assert(seen[0] !== "design:none" && seen[0] !== "design:absent", "handle missing on Design: " + seen);
+  for (const [btn, wantHidden] of [["properties-btn", true], ["preview-btn", true], ["design-btn", false]]) {
+    await page.click("#" + btn);
+    await page.waitForTimeout(700);
+    const d = await disp();
+    seen.push(btn.replace("-btn", "") + ":" + d);
+    assert((d === "none") === wantHidden, "wrong handle state after " + btn + ": " + seen);
+  }
+  await page.click("#properties-btn");
+  await page.waitForTimeout(500);
+  await shot(page, "left-handle-settings-hidden");
+  return seen.join("  ");
+});
+
+test("toolbar menu tooltips: no title on the trigger, item tip after ~600 ms, never takes the mouse, gone on mousedown", async (page) => {
+  await open(page, urls.process);
+  await inject(page);
+  await openToolMenu(page);
+  const hasTitle = await page.evaluate(() => document.getElementById("jskin-tool-btn").hasAttribute("title"));
+  assert(!hasTitle, "trigger button still has a title (Joget would show a tooltip over the menu)");
+  await page.waitForTimeout(900);
+  const joget = await page.evaluate(() => document.querySelectorAll(".ui-tooltip").length);
+  assert(joget === 0, "Joget tooltip over the menu: " + joget);
+  await page.hover("#jskin-hotkeys-btn");
+  await page.waitForTimeout(250);
+  const early = await page.evaluate(() => { const t = document.getElementById("jskin-tool-tip"); return !!t && !t.hidden; });
+  assert(!early, "tip shown before the delay");
+  await page.waitForTimeout(700);
+  const tip = await page.evaluate(() => {
+    const t = document.getElementById("jskin-tool-tip");
+    if (!t || t.hidden) return null;
+    const r = t.getBoundingClientRect(), m = document.getElementById("jskin-tool-menu").getBoundingClientRect();
+    return { text: t.textContent, pe: getComputedStyle(t).pointerEvents, overlap: !(r.left >= m.right || r.right <= m.left || r.top >= m.bottom || r.bottom <= m.top), joget: document.querySelectorAll(".ui-tooltip").length };
+  });
+  assert(tip && tip.text, "no tip after the delay");
+  assert(tip.pe === "none" && !tip.overlap && tip.joget === 0, "tip blocks / overlaps the menu: " + JSON.stringify(tip));
+  await shot(page, "toolmenu-tooltip");
+  await page.mouse.down();
+  const after = await page.evaluate(() => { const t = document.getElementById("jskin-tool-tip"); return !t || t.hidden; });
+  await page.mouse.up();
+  assert(after, "tip stayed after mousedown");
+  return "no title on trigger; tip after delay, pointer-events none, beside the menu; mousedown hides it";
+});
+
 /* ---------- runner ---------- */
-const browser = await chromium.launch();
+const browser = await chromium.launch(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : undefined);
 const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, acceptDownloads: true });
 // stand-in for moz-extension:// URLs of web_accessible_resources (see STUB runtime.getURL)
 await ctx.route("**/__jskin_ext/**", (route) => {
