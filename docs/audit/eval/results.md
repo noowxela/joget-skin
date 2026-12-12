@@ -117,3 +117,38 @@ None. Every probe passed in every scored run, so there is nothing to turn into a
 - **System Chrome instead of Playwright's bundled Chromium** for the probes (the bundled browser was not installed on the Mac). Same fixture and probes for every run.
 - **Harness fixes before registration** (see `prereg.md`, "Harness validation"): vacuous P3 and P5 gated on P1, and the CSS check tolerant of a missing `docs/`.
 - No other deviations. All 9 scored runs were valid under the registered criteria (no reads outside the clone, no web or subagent tools, none hit the budget or time limit); denied external attempts: none.
+
+## Phase 4 prune (after T2)
+
+Agent text: `README.md`, `docs/README.md`, the 20 feature docs and `tests/README.md`.
+
+- Size: **86,423 B → 66,336 B (−20,087 B, −23 %)**.
+
+Removed:
+
+- From the feature docs: the 做什么 / 功能, 文件 / 文件结构, 存储键 / 存储, 注入 and 测试 sections, the test-name references, and doc 11's 可修改的扩展快捷键 and doc 13's type lists.
+- From `docs/README.md`: the file → manifest injection table.
+- From `tests/README.md`: the harness mechanics paragraph and the list of Joget-free test files.
+
+Moved:
+
+- Joget facts and design trade-offs that sat inside removed sections now live in a new 「Joget 相关行为和取舍」 section in 05, 07, 08, 10, 11, 13–18 and 20. Examples: `display: none` breaks Joget's `:visible` handler, `builderSave` returns 404 for unknown ids, and `toolmenu.js` must load first.
+- In docs 03, 07, 12 and 20, the shipped file names moved into the doc titles.
+
+Kept, unchanged:
+
+- Every 依赖 / 脆弱点 / 容易坏 / 排查 / 已知行为 / Design is invalid / 为什么不 / 原理 / 实测 section.
+- Doc 11's Joget shortcut table and binding notes.
+- File formats, import steps, release and installation how-tos.
+- README "For agents", which was updated to describe the new doc scope.
+
+Hygiene tests, updated to replace the pruned prose and still checked by a forced failure:
+
+- The injection-table tests became two:
+  - every file `manifest.json` ships is named in some doc;
+  - backticked paths in `README.md` and `docs/README.md` exist.
+- The tests/README file-list test became two:
+  - every `npm test` / `npm run X` / `node tests|scripts/…` command named in `README.md` and `tests/README.md` exists;
+  - `npm test` runs `tests/*.test.mjs`.
+
+Checks: `npm test` 17/17, `npm run lint` 0 errors / 0 warnings, `npm run build:chrome` OK (Node 24.22.1).
