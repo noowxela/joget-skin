@@ -113,6 +113,7 @@
         "edgetoggles.js",
         "pcopy-content.js",
         "ucopy-content.js",
+        "lanereorder.js",
         "canvasctl.js",
         "pluginalerts.js"
       ],
@@ -124,7 +125,8 @@
     {
       "resources": [
         "pcopy-page.js",
-        "ucopy-page.js"
+        "ucopy-page.js",
+        "lanereorder-page.js"
       ],
       "matches": [
         "*://*/jw/*"

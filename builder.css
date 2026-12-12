@@ -936,3 +936,67 @@ html.joget-skin #jskin-tool-menu .btn i {
 html.joget-skin #jskin-tool-menu .jskin-tool-label {
   flex: 1;
 }
+
+/* ---------- participant lane reorder (lanereorder-page.js) ----------
+ * Overlay over #builder_canvas: a grip at each lane's top-left corner; drag it up / down to reorder the lanes.
+ * Joget's own SVG is not touched, so its re-renders cannot remove the grips. */
+html.joget-skin #jskin-lane-layer {
+  position: fixed;
+  z-index: 8;
+  overflow: hidden;
+  pointer-events: none;
+}
+html.joget-skin body[class*="-builder-view"] #jskin-lane-layer {
+  display: none !important;
+}
+html.joget-skin #jskin-lane-layer .jskin-lane-grip {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #c5ccd6;
+  border-radius: 6px;
+  background: #f1f3f5;
+  color: #495057;
+  font-size: 16px;
+  line-height: 1;
+  opacity: 0.55;
+  cursor: grab;
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+}
+html.joget-skin #jskin-lane-layer .jskin-lane-grip[hidden] {
+  display: none !important;
+}
+html.joget-skin #jskin-lane-layer .jskin-lane-grip:hover,
+html.joget-skin #jskin-lane-layer .jskin-lane-grip.jskin-dragging {
+  opacity: 1;
+  background: #dbe4ff;
+  color: #3b5bdb;
+  border-color: #91a7ff;
+}
+html.joget-skin #jskin-lane-layer .jskin-lane-grip.jskin-dragging {
+  cursor: grabbing;
+}
+html.joget-skin #jskin-lane-layer .jskin-lane-ghost {
+  position: absolute;
+  box-sizing: border-box;
+  border: 2px dashed #3b5bdb;
+  background: rgba(59, 91, 219, 0.08);
+  pointer-events: none;
+}
+html.joget-skin #jskin-lane-layer .jskin-lane-line {
+  position: absolute;
+  height: 3px;
+  background: #3b5bdb;
+  border-radius: 2px;
+  pointer-events: none;
+}
+html.joget-skin #jskin-lane-layer .jskin-lane-line[hidden] {
+  display: none !important;
+}

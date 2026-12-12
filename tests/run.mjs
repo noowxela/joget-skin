@@ -1669,6 +1669,57 @@ test("toolbar menu tooltips: no title on the trigger, item tip after ~600 ms, ne
   return "no title on trigger; tip after delay, pointer-events none, beside the menu; mousedown hides it";
 });
 
+test("lane reorder: grip drags a participant lane; order, undo / redo and saved JSON follow (nothing saved)", async (page) => {
+  await open(page, urls.process);
+  await page.waitForFunction(() => window.ProcessBuilder && ProcessBuilder.lf && ProcessBuilder.currentProcessData, null, { timeout: 20000 });
+  await page.evaluate(() => document.querySelectorAll(".guider, #guider_overlay").forEach((e) => e.remove()));
+  await inject(page);
+  await page.waitForSelector(".jskin-lane-grip", { timeout: 8000 });
+  const state = () => page.evaluate(() => {
+    const g = ProcessBuilder.lf.getGraphData();
+    const lanes = g.nodes.filter((n) => n.type === "lane").sort((a, b) => a.y - b.y);
+    const nodes = new Map(g.nodes.map((n) => [n.id, n]));
+    const m = JSON.stringify(JSON.parse(CustomBuilder.getJson()).xpdl).match(/JaWE_GRAPH_WORKFLOW_PARTICIPANT_ORDER[^}]*?"-Value":"([^"]+)"/);
+    return {
+      y: lanes.map((l) => l.id.replace("laneID_", "")),
+      arr: ProcessBuilder.currentProcessData.participants.map((p) => p.properties.id),
+      xpdl: m && m[1],
+      inside: lanes.every((l) => [...l.children].every((c) => { const n = nodes.get(c); return n.y > l.y - l.properties.height / 2 && n.y < l.y + l.properties.height / 2; })),
+      edges: g.edges.length,
+    };
+  });
+  const before = await state();
+  assert(before.y.length >= 2 && before.y.join() === before.arr.join() && before.xpdl === before.arr.join(";"), "unexpected start state " + JSON.stringify(before));
+  const first = before.y[0];
+  const grip = await page.locator('.jskin-lane-grip[data-lane="laneID_' + first + '"]').boundingBox();
+  const lastBottom = await page.evaluate(() => Math.max(...[...document.querySelectorAll("g[id^=laneID_] rect.lf-basic-shape")].map((r) => r.getBoundingClientRect().bottom)));
+  await page.mouse.move(grip.x + 12, grip.y + 12);
+  await page.mouse.down();
+  await page.mouse.move(grip.x + 12, grip.y + 120, { steps: 5 });
+  await page.mouse.move(grip.x + 12, lastBottom - 20, { steps: 10 });
+  await shot(page, "lane-reorder-drag");
+  await page.mouse.up();
+  await page.waitForTimeout(1200);
+  const after = await state();
+  const want = before.y.slice(1).concat(first);
+  assert(after.y.join() === want.join() && after.arr.join() === want.join() && after.xpdl === want.join(";"), "order after drop: " + JSON.stringify(after) + " want " + want);
+  assert(after.inside && after.edges === before.edges, "activities not inside their lanes or edges lost: " + JSON.stringify(after));
+  await shot(page, "lane-reorder-after");
+  await page.evaluate(() => CustomBuilder.undo());
+  await page.waitForTimeout(1200);
+  const undone = await state();
+  assert(undone.y.join() === before.y.join() && undone.xpdl === before.xpdl, "undo did not restore: " + JSON.stringify(undone));
+  await page.evaluate(() => CustomBuilder.redo());
+  await page.waitForTimeout(1200);
+  const redone = await state();
+  assert(redone.y.join() === want.join() && redone.xpdl === want.join(";"), "redo: " + JSON.stringify(redone));
+  await page.evaluate(() => CustomBuilder.loadJson(CustomBuilder.getJson()));
+  await page.waitForTimeout(2000);
+  const reloaded = await state();
+  assert(reloaded.y.join() === want.join() && reloaded.inside, "reload of the saved JSON: " + JSON.stringify(reloaded));
+  return before.y.join(">") + "  ->  " + after.y.join(">") + "; xpdl " + after.xpdl + "; undo / redo / reload ok";
+});
+
 /* ---------- runner ---------- */
 const browser = await chromium.launch(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : undefined);
 const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, acceptDownloads: true });
