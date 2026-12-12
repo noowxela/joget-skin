@@ -1,31 +1,14 @@
 # Joget Skin 文档索引
 
 Firefox MV3 扩展（gecko id `joget-skin@alexwoon`），给 Joget DX 9 的 Builder 和 userview 做整理、布局和可选主题。
-每个功能一份文档，写清楚：做什么、涉及的文件和函数、存储键、依赖 Joget 的哪些东西（附 Joget 源码出处）、容易坏的地方、坏了怎么查。
+每个功能一份文档，只写代码里看不出来的东西：依赖 Joget 的哪些东西（附 Joget 源码出处）、Joget 的相关行为和取舍、容易坏的地方、坏了怎么查。功能本身、文件、存储键看代码和 `manifest.json`。
 
 ## 兼容性
 - 只在 **Joget DX Enterprise 9.1.2**（本机 Docker，`http://localhost:8080/jw`，构建 9.1.2.2 / ee559cd）上测过。
 - 下文的 “Joget 源码” 都指 `apache-tomcat-11.0.26/webapps/jw.war`（9.1.2）里的文件，路径相对 war 根目录。
 - Joget 升级后：先跑 `node tests/run.mjs`（见 `tests/README.md`），哪个测试 FAIL 就打开对应文档的「依赖」和「排查」两节。
 
-## 文件和 manifest 注入关系
-| 文件 | 注入到 | 时机 |
-|---|---|---|
-| `content.js` | `/jw/web/console/*`、`/jw/web/userview/*`、`/jw/web/embed/userview/*`（所有 frame） | document_start |
-| `builder.css` + `themes/indigo/builder.css` | `/jw/web/console/*`（所有 frame） | document_start |
-| `userview.css` + `themes/indigo/userview.css` | userview 页面 | document_start |
-| `composer.js` | `/jw/web/console/app/*/builders*`（只顶层） | document_idle |
-| `chime-sound.js` + `savechime.js` | `/jw/web/console/app/*/builder/*`（只顶层） | document_idle |
-| `hotkeys.js` + `propcollapse.js` + `edgetoggles.js` + `pcopy-content.js` | `/jw/web/console/app/*/builder*`（含 `/builders` 和 `/process/builder`） | document_idle |
-| `pcopy-page.js` | 由 `pcopy-content.js` 用 `<script src>` 注入 Process Builder 页面（`web_accessible_resources`） | 第一次显示按钮时 |
-| `ucopy-content.js` / `ucopy-page.js` | Userview Builder 的 UI 导出/导入（只在 `.../userview/builder` 显示按钮） | 第一次显示按钮时 |
-| `canvasctl.js` | Process Builder 的 Canvas Controls 显示/隐藏（只在 `.../process/builder` 显示按钮） | document_idle |
-| `popup.html` / `popup.js` | 工具栏弹窗 | — |
-| `toolmenu.js` | Builder 工具栏「Joget Skin」菜单 | document_idle |
-| `pluginalerts.js` | App Composer 等有工具栏的页面：隐藏 / 显示插件提示（见 [20](20-plugin-alerts.md)） | document_idle |
-| `compat.js` | 每组内容脚本和弹窗里最先加载：Chrome 下把 `browser` 指向 `chrome`（见 [19](19-chrome.md)） | 同所在那组 |
-| `savechime-page.js` | 只在 Chrome 版：builder 页面 MAIN world，替代 `wrappedJSObject` 挂保存响应 | document_idle |
-
+## 约定
 所有 CSS 都写在 `html.joget-skin` 之下；`content.js` 拿掉这个 class 就等于整个皮肤关掉。
 
 ## 功能文档

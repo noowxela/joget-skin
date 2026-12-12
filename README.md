@@ -35,11 +35,11 @@ npm run test:e2e -- <关键词>              # 针对本机 Joget 的功能测�
 
 ## For agents
 
-- **Where things are:** feature docs are `docs/NN-*.md`, indexed by `docs/README.md` (file → manifest injection table, Joget compatibility, troubleshooting). Test conventions are in `tests/README.md`. User-visible changes go in `CHANGELOG.md`.
+- **Where things are:** feature docs are `docs/NN-*.md`, indexed by `docs/README.md` (Joget compatibility, troubleshooting). Docs hold only what the code can't tell you (Joget dependencies, Joget behaviour and trade-offs, fragile points, troubleshooting); what a feature does, its files and storage keys are read from the code and `manifest.json`. Test conventions are in `tests/README.md`. User-visible changes go in `CHANGELOG.md`.
 - **Run before finishing:** `npm test` and `npm run lint` (Node 24). `npm run test:e2e` needs a live Joget at `localhost:8080` and creates/deletes a userview and a temp app; run it only when asked.
 - **Invariants** (the first three are enforced by `tests/repo-hygiene.test.mjs`; if it fails, fix the doc or code, don't loosen the test):
   - Every CSS rule lives under `html.joget-skin` (or `html:not(.joget-skin)` to hide our own UI); removing that class must switch the whole skin off.
-  - `manifest.json` and `package.json` versions match; `docs/` is numbered without gaps and every doc is linked from `docs/README.md`.
+  - `manifest.json` and `package.json` versions match; `docs/` is numbered without gaps and every doc is linked from `docs/README.md`; every file `manifest.json` ships is named in a doc (usually its feature doc's title).
   - Docs cite our own code by function/symbol, never by line number. Line numbers are allowed only for Joget's own sources (`jw.war` 9.1.2), written with a directory, e.g. `builder/builder.js:1013`.
   - The Joget-specific parts of the docs (dependencies, fragile points, troubleshooting) are hard-won domain knowledge: keep them when editing, and re-verify them after a Joget upgrade.
 - **Never** commit or read `.env`, `.amo-upload-uuid` or `AGENTS.md`. Releases go through `release.sh` only (it needs a clean tree and a `CHANGELOG.md` entry for the version); don't push tags or `gh-pages` by hand.

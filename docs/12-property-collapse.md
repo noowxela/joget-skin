@@ -1,12 +1,6 @@
-# 12. 属性面板 全部收起 / 全部展开
-
-**做什么**：在右侧属性面板的分节列表（`.property-editor-pages`）正上方加一个按钮：有任何一节是展开的就显示「全部收起」，否则显示「全部展开」。每次选别的元素属性面板会重画，按钮会自动补回来，且只有一个。
+# 12. 属性面板 全部收起 / 全部展开 — `propcollapse.js`
 
 **做法**：直接点 Joget 自己的 `#collapse-all-props-btn` / `#expand-all-props-btn`（只有图标的那两个），所以 Joget 记住的状态（builder 的 localStorage 设置 `expandProps`）也一起更新；如果对应的 Joget 按钮看不见（Joget 的处理函数会忽略隐藏按钮），就用 Joget 同样的方法给每节加/去 `collapsed` class。
-
-**文件**：`propcollapse.js`：`setAll()`、`label()`、`ensure()`，末尾是观察器。样式在 `builder.css`（按钮条占 30px，分节列表往下移 30px）。
-
-**存储键**：本扩展无；Joget 自己的 `localStorage["<builderType>-settings"].expandProps`（`builder/builder.js:1107-1119`）。
 
 **依赖 Joget 9.1.2**
 | 依赖 | 出处 |
@@ -19,4 +13,3 @@
 **脆弱点**：Joget 改属性面板结构（容器 class、分节 class）后按钮不出现或位置压住第一节。
 
 **排查**：`document.querySelectorAll(".jskin-prop-collapse-bar").length` 应为 1；按钮压住分节标题 → 看 `.property-editor-pages` 计算后的 `top`。
-测试：`property editor: 全部收起/全部展开 (form builder)`、`(datalist builder)`。

@@ -1,19 +1,5 @@
 # 14. 单流程复制（导出 / 导入）— `pcopy-content.js` + `pcopy-page.js`（v1.4.0）
 
-## 做什么
-在 Process Builder 的工具栏（快捷键按钮右边）加两个按钮：
-- **⬇ 导出此流程**：把当前打开的流程，连同它用到的参与者、三张绑定表（参与者 / 表单 / 插件），下载成 `<appId>_<版本>_<流程id>.process.json`。
-- **⬆ 导入流程**：选一个这样的 JSON 文件，先检查、弹出确认框，按「导入」后把流程追加到当前 app 的设计器里。**不会自动保存**，检查无误后自己按 Save；不想要就刷新页面放弃。
-
-适合把远端 Joget 上的某一个流程搬到本机 app，而不用导出 / 导入整个 app。远端只需要读（导出），写只发生在你自己按 Save 的那个设计器。
-
-## 文件
-- `pcopy-content.js`：内容脚本（只顶层），负责按钮、文件选择、确认框、下载；注入 `pcopy-page.js` 并用 `window.postMessage` 跟它说话（两边只收同源、`e.source === window` 的消息；先 `ping` 到页面脚本回应再发命令，保证 `apply` 只发一次）。
-- `pcopy-page.js`：用 `<script src>` 注入页面（`web_accessible_resources`），直接调用 Joget 的 `ProcessBuilder` / `CustomBuilder`，不用 `wrappedJSObject`。
-- 样式在 `builder.css` 末尾。
-
-`pcopy-content.js` 跟 `hotkeys.js` 一样注入在 `/jw/web/console/app/*/builder*`（Joget 可以不刷新就切 Builder），但只在路径是 `.../process/builder` 时显示按钮。
-
 ## 文件格式（v1）
 ```json
 {
@@ -48,6 +34,11 @@
 8. **刷新**：跟 cloneProcess 最后几行一样（pbuilder.js:4620-4624）：`CustomBuilder.update()` → `ProcessBuilder.updateProcessSelector()` → `CustomBuilder.Builder.triggerChange()` → `location.hash = 新id`。新流程出现在下拉菜单并被打开。
 9. **不保存**。Save 走 Joget 原来的保存流程（保存提示音照常）。
 
+## Joget 相关行为和取舍
+- 适合把远端 Joget 上的某一个流程搬到本机 app，而不用导出 / 导入整个 app。远端只需要读（导出），写只发生在你自己按 Save 的那个设计器。
+- `pcopy-page.js`：用 `<script src>` 注入页面（`web_accessible_resources`），直接调用 Joget 的 `ProcessBuilder` / `CustomBuilder`，不用 `wrappedJSObject`。
+- `pcopy-content.js` 跟 `hotkeys.js` 一样注入在 `/jw/web/console/app/*/builder*`（Joget 可以不刷新就切 Builder），但只在路径是 `.../process/builder` 时显示按钮。
+
 ## 依赖（Joget DX 9.1.2 源码）
 | 用到的 | 出处 |
 |---|---|
@@ -70,9 +61,6 @@
 - 敏感字段是按属性名猜的，可能多清（例如某个叫 `username` 的普通设置），导入后看确认框里的清单补回去。
 - 表单定义、插件本身、环境变量、Package 级别的 DataFields / TypeDeclarations 不在包里。
 - `CustomBuilder.data` 的结构没有公开文档；Joget 升级后先跑测试（结构对不上时导入会停下，不硬写）。
-
-## 测试
-`node tests/run.mjs "process copy"`（4 个，需要 Joget；用例见 `tests/run.mjs`）。覆盖：导出内容、同 app 导入并和 Joget 自带 `cloneProcess` 逐项对比、模拟别 app 的包（缺表单 / 插件 / 子流程 / 敏感字段）、空流程触发 Design is invalid 的说明。测试不点真正的 Save；v1.4.0 开发时手动验证过一次真实保存（新建临时 app → 导出 → 导入 → Save → 重开确认 → 删除临时 app）。
 
 ## 「Design is invalid」
 

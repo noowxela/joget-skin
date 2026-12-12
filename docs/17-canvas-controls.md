@@ -2,24 +2,10 @@
 
 Process Builder 右下角有一块 Joget 自带的「Canvas Controls」提示（Shift+拖动平移、Shift+滚轮横向滚动、Ctrl+滚轮缩放）。Joget 自己的收起按钮只是加上 class `hidden`，仍会留下一条小条，还是占位置。这个模块在皮肤开启时默认把整块提示完全藏起来，工具栏用一个按钮再打开。
 
-## 做什么
-- 只在 Process Builder（路径 `.../process/builder`）显示工具栏按钮（`#jskin-cc-btn`，图标 `la-info-circle`，title「显示 / 隐藏 Canvas Controls」）。位置在导出/导入流程按钮后面。
-- 默认隐藏整块 `#pbuilder-controls-indicator`（CSS：`html.joget-skin:not(.jskin-cc-on)`）。
+## Joget 相关行为和取舍
 - 点按钮切换显示；打开时记 `localStorage.jogetSkinCanvasControls = "1"`，关掉或未设置都视为隐藏。显示时会把提示移到 `#builder_canvas` 右下角并提高 z-index（Joget 默认 `right: 50px; z-index: 9` 会被右侧属性面板挡住）；关掉后清掉我们写的定位，皮肤关闭时恢复 Joget 原位置。
-- 面板右上有一个我们加的「×」（`#jskin-cc-x`），效果和点工具栏关掉一样。
 - Joget 自己的向下箭头仍然只收起说明文字，不会把整块去掉。
-- 皮肤关掉（`<html>` 没有 `joget-skin`）时按钮和 × 都移除，Joget 原来的提示恢复显示。
 - Joget 可以不刷新就切 Builder，所以脚本跟 hotkeys.js 一样注入在 `builder*`，离开 Process Builder 就摘掉按钮。
-
-## 文件
-`canvasctl.js`（按钮、localStorage、给面板加 ×、切换 `<html>` 上的 `jskin-cc-on`）和 `builder.css`（`html.joget-skin:not(.jskin-cc-on) #pbuilder-controls-indicator { display: none !important }` 及 × 样式）。`manifest.json` 把 `canvasctl.js` 和 hotkeys / pcopy / ucopy 放在同一条 `builder*` `content_scripts`。
-
-## 存储
-| 键 | 位置 | 含义 |
-|---|---|---|
-| `jogetSkinCanvasControls` | 页面的 `localStorage`（跟 Joget 同域，例如 `localhost:8080`） | `"1"` 显示；`"0"` 或没有这个键 = 隐藏 |
-
-这不是 `browser.storage`，换一台电脑或清站点数据会回到默认（隐藏）。
 
 ## 依赖的 Joget DOM / JS（DX 9.1.2）
 | 我们用的 | 来自 |
@@ -29,9 +15,6 @@ Process Builder 右下角有一块 Joget 自带的「Canvas Controls」提示（
 | `#builderToolbar .advanced-tools-toogle` 作为工具栏锚点 | 与 composer.js / hotkeys.js / pcopy 相同 |
 
 面板是 `document.body.appendChild` 上去的，在 Process Builder 初始化偏后才出现。脚本用 `MutationObserver` 等它出现后再挂 ×。离开 `/process/` 时 Joget 会把这个节点删掉（`pbuilder.js:2185-2187`）。
-
-## 测试
-`node tests/run.mjs "canvas controls"`（需要 Joget）。
 
 ## 排查
 - 按钮没出现：`<html>` 有没有 `joget-skin`；路径是不是 `.../process/builder`；工具栏里有没有 `.advanced-tools-toogle`。

@@ -1,18 +1,5 @@
 # 6. 保存提示音：savechime.js + chime-sound.js
 
-**做什么**：在 Builder 里保存成功后播放一声柔和提示音；保存失败不响。
-
-**文件**
-- `chime-sound.js`：三种音 `soft`（柔和叮咚，默认）、`marimba`（木琴）、`bubble`（泡泡）；`renderWav(name)` 离线渲染成 WAV，给 HTMLAudio 备用。
-- `savechime.js`：
-  - 武装（arm）：在 `#save-btn` / `#save-btn-toolbar` 上 pointerdown，或按 Ctrl/⌘+S，在用户手势里创建/恢复 AudioContext，并起一个静音源保持音频设备热着（`keepWarm()`）。
-  - 检测 1（最快）：jQuery `ajaxSuccess`，URL 等于 `CustomBuilder.saveUrl` 且响应 `{success:true}`（`hookAjax()`）。Firefox 里通过 `window.wrappedJSObject` + `exportFunction` 挂到页面的 jQuery。`ajaxError` 或 `success:false` 不响。
-  - 检测 2（备用）：`#builder-message` 里出现 `.toast.toast-success`，且 60 秒内武装过；`.toast-danger` 取消武装。保存按钮图标变成 `fa-spinner` 时也会武装。
-  - 1.5 秒内去重（两个检测都命中只响一次）。WebAudio 不能运行时改用 WAV（`playFallback()`）。
-  - 调试属性：`<html data-jskin-last-chime="时间 状态 warm/cold …">`。
-
-**存储键**：`jogetSkinSaveChime`（默认 true）、`jogetSkinChimeSound`（默认 `soft`）。
-
 **依赖 Joget 9.1.2**
 | 依赖 | 出处 |
 |---|---|
@@ -28,7 +15,6 @@
 - macOS 蓝牙耳机冷启动会有几百毫秒延迟（已用 keepWarm 缓解）。
 
 **排查**：Console 开 Verbose，过滤 `[joget-skin] chime:`，按顺序应看到 `hooked save response` → `armed (…)` → `success via …` → `played (…)`。没有 `hooked` → 页面 jQuery 没找到；有 `armed` 没 `success` → 看 Network 里保存请求的 URL 是否等于 `CustomBuilder.saveUrl`。
-测试：`save chime: plays on (mocked) save success toast, silent on failure — nothing saved`（模拟 AudioContext 和 toast，不点保存）。
 
 ## v1.4.5 修复：有时不响
 - 以前 manifest 只在 `.../builder/*` 注入，脚本一加载就检查路径不符就退出。结果：

@@ -1,14 +1,5 @@
 # 16. UI / Userview 复制（导出 / 导入）— `ucopy-content.js` + `ucopy-page.js`（v1.4.4）
 
-## 做什么
-在 Userview Builder（UI 构建器）的工具栏（快捷键按钮右边）加两个按钮：
-- **⬇ 导出此 UI**：先弹出选项（「包含敏感字段」默认关闭），再把当前打开的 UI（Userview）JSON 连同依赖打包，下载成 `<appId>_<版本>_<userviewId>.userview.json`。
-- **⬆ 导入 UI**：选一个这样的 JSON 文件，先检查、弹出确认框（按类型列出缺失依赖的勾选清单），按「导入」后先创建勾选的缺失依赖，再在**当前 app 里创建一个新的 UI（Userview）**，把定义写进去，然后打开这个新 UI。已存在的依赖不会覆盖。
-
-**不会改写当前打开的那个 UI。** 导入会立刻把新 Userview 写到服务器：Joget 的 `builderSave` 只能更新已有 id（未知 id 返回 404），官方「新建 UI」本身也会立即落库，设计器里不存在「未保存的新 Userview」。若不想保留，请到 App Composer 删除这个新 Userview。
-
-适合把远端 Joget 上的某一个 UI 搬到本机 app，而不用导出 / 导入整个 app。
-
 ## 为什么不采用「只改设计器、等你按 Save」
 流程导入可以那样做，因为一个 app 的所有流程都在同一份 `CustomBuilder.data` 里，Save 会整包写回。Userview Builder 里 `CustomBuilder.data` 只是**当前这一个** UI，`saveUrl` 是 `/userview/builderSave/{userviewId}`：
 - 把打开的 UI 换成导入内容，会直接覆盖正在看的定义，太危险。
@@ -16,15 +7,6 @@
 - 官方创建接口 `POST /userview/submit/create` 本身就会 `dao.add`，没有「先打开空的新 UI、等你保存」这条路。
 
 因此导入语义定为：**新建 + 写入定义 + 打开新 builder**；确认框会明确写出这一点。若第二步（`builderSave`）失败，会尝试删除刚创建的 Userview，避免留下空壳。
-
-## 文件
-- `ucopy-content.js`：内容脚本（只顶层），负责按钮、文件选择、确认框、下载；注入 `ucopy-page.js` 并用 `window.postMessage` 跟它说话（协议同 [14](14-process-copy.md) 的 pcopy：同源校验、先 `ping` 再发命令）。
-- `ucopy-page.js`：用 `<script src>` 注入页面（`web_accessible_resources`），读取 `CustomBuilder.getJson()` / `CustomBuilder.data`，调用官方创建和 `builderSave`，不用 `wrappedJSObject`。`apply` 先把结果 `postMessage` 回去，再调用 `CustomBuilder.ajaxRenderBuilder` 打开新 UI，避免导航把回复冲掉。
-- 样式在 `builder.css` 末尾，与流程复制共用选择器。
-
-`ucopy-content.js` 跟 `pcopy-content.js`、`hotkeys.js` 一样注入在 `/jw/web/console/app/*/builder*`（Joget 可以不刷新就切 Builder），但只在路径是 `.../userview/builder` 时显示按钮。`#jskin-pcopy-*` 的 id 没有改，流程复制测试不受影响。
-
-敏感字段的正则、`#envVariable.x#` 这类 hash variable 保留不清空、遍历 JSON 的 `walk()`，都与 `pcopy-page.js` 保持一致（有意平行，没有重构 pcopy，避免回归）。
 
 ## 文件格式（v1）
 ```json
@@ -89,6 +71,12 @@
 6. **创建依赖**（仅勾选且目标中不存在的项）：表单 `POST .../form/submit?builderMode=true` 再 `.../form/builderSave/{id}`；列表 `.../datalist/submit/create` 再 `.../datalist/builderSave/{id}`；环境变量 `.../envVariable/submit/create`；文案 `.../message/submit`；资源 `.../resource/submit`（multipart `file`）；Theme Builder `.../cbuilder/theme/submit?builderMode=true` 再 `.../cbuilder/theme/save/{id}`。已存在的一律跳过。然后 **创建 UI**：`POST /web/console/app/<app>/<ver>/userview/submit/create`（`id` / `name` / `description` / `builderMode=true`），CSRF 头用 `ConnectionManager.tokenName` / `tokenValue`。不传 `copyUserviewId`，避免先复制当前 UI 再覆盖。
 7. **写入定义**：`POST /web/console/app/<app>/<ver>/userview/builderSave/<新id>`，body 是官方同款的 `jsonFile`（`FormData` + `JSON.stringify(...).replace(/\//g, '\\/')`）。失败则 `POST .../userview/delete`（`ids=<新id>`）回滚。
 8. **打开新 UI**：`CustomBuilder.ajaxRenderBuilder(.../userview/builder/<新id>)`（跟官方 `userviewSaved.jsp` 一样）。
+
+## Joget 相关行为和取舍
+- **不会改写当前打开的那个 UI。** 导入会立刻把新 Userview 写到服务器：Joget 的 `builderSave` 只能更新已有 id（未知 id 返回 404），官方「新建 UI」本身也会立即落库，设计器里不存在「未保存的新 Userview」。若不想保留，请到 App Composer 删除这个新 Userview。
+- `ucopy-page.js`：用 `<script src>` 注入页面（`web_accessible_resources`），读取 `CustomBuilder.getJson()` / `CustomBuilder.data`，调用官方创建和 `builderSave`，不用 `wrappedJSObject`。`apply` 先把结果 `postMessage` 回去，再调用 `CustomBuilder.ajaxRenderBuilder` 打开新 UI，避免导航把回复冲掉。
+- `ucopy-content.js` 跟 `pcopy-content.js`、`hotkeys.js` 一样注入在 `/jw/web/console/app/*/builder*`（Joget 可以不刷新就切 Builder），但只在路径是 `.../userview/builder` 时显示按钮。
+- 敏感字段的正则、`#envVariable.x#` 这类 hash variable 保留不清空、遍历 JSON 的 `walk()`，都与 `pcopy-page.js` 保持一致（有意平行，没有重构 pcopy，避免回归）。
 
 ## 依赖（Joget DX 9.1.2 源码）
 | 用到的 | 出处 |

@@ -1,9 +1,5 @@
 # 15. Firefox 自托管自动更新
 
-**做什么**：扩展不发布到 AMO 的公开目录，而是以 unlisted 方式让 Mozilla 签名，再自己托管更新清单。装过带 `update_url` 的版本之后，Firefox 大约每 24 小时会查一次清单，发现更高版本就自动下载签好名的 xpi 并替换。也可以在 `about:addons` 的齿轮菜单里点「检查更新」（Check for Updates）马上触发。
-
-这是个人用的 Joget 扩展，源码和签好名的 xpi 会公开放在 GitHub（`noowxela/joget-skin`）。任何人都能下载并解包看到源码，里面没有密钥：AMO 签名用的凭证只放在本机 gitignored 的 `.env` 里。
-
 ## 地址怎么安排
 
 | 用途 | URL |
@@ -38,6 +34,9 @@ xpi 放在 GitHub Release 资产里，而不是 Pages 上，免得二进制包�
 ## 弹窗里检查更新
 
 工具栏弹窗的「检查更新」直接 `fetch` Pages 上的 `updates.json`；Firefox 上「立即更新」只能引导到 `about:addons`（`runtime.requestUpdateCheck` 未实现，[Bug 1740508](https://bugzilla.mozilla.org/show_bug.cgi?id=1740508)）。细节见 [07. 弹窗 popup](07-popup.md)。
+
+## Joget 相关行为和取舍
+- 这是个人用的 Joget 扩展，源码和签好名的 xpi 会公开放在 GitHub（`noowxela/joget-skin`）。任何人都能下载并解包看到源码，里面没有密钥：AMO 签名用的凭证只放在本机 gitignored 的 `.env` 里。
 
 ## 依赖
 
