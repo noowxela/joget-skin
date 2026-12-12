@@ -4,7 +4,7 @@ Joget Skin 的用户可见变更，按版本从新到旧排列。日期为马来
 
 1.4.1 起可在 [GitHub Pages](https://noowxela.github.io/joget-skin/) 查看本页，也可直接阅读仓库里的这份文件。
 
-## Unreleased
+## 1.4.6 — 2026-12-12
 
 ### 新增
 - **拖动调整 Process Builder 的参与者泳道顺序**：每条泳道左上角有个 ↕ 把手，上下拖动、松手就换位置，泳道里的活动跟着走，保存后顺序也跟着变（Joget 自己不能拖泳道）。可撤销 / 重做，拖动中按 Esc 取消。详见 docs/21-lane-reorder.md。
