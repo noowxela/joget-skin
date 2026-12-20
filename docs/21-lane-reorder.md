@@ -1,4 +1,4 @@
-# 21. 拖动调整 Process Builder 的参与者泳道顺序 — `lanereorder.js` + `lanereorder-page.js`（Unreleased）
+# 21. 拖动调整 Process Builder 的参与者泳道顺序 — `lanereorder.js` + `lanereorder-page.js`（v1.4.6）
 
 Process Builder 里每个 Participant 是一条横向泳道。Joget 自己不让你拖泳道：顺序只能靠「Add Participant Above / Below」决定。这个模块在每条泳道左上角加一个小把手（↕），上下拖动、松手就换位置和顺序。
 

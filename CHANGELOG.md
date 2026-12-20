@@ -4,6 +4,11 @@ Joget Skin 的用户可见变更，按版本从新到旧排列。日期为马来
 
 1.4.1 起可在 [GitHub Pages](https://noowxela.github.io/joget-skin/) 查看本页，也可直接阅读仓库里的这份文件。
 
+## 1.4.7 — 2026-12-21
+
+### 新增
+- 工具栏弹窗新增「不让 Joget 注册 Service Worker（PWA 缓存）」开关（默认关闭）。Joget 的 PWA Service Worker 会把几乎每个 GET 响应存进浏览器的 Cache Storage，没有上限也不过期，用久了页面会越来越卡（开无痕窗口就不卡）。勾上后：本站已有的 Joget Service Worker 会被注销、缓存被清掉，之后也不会再注册。刷新页面后生效。这个开关不受「启用 Joget Skin」影响；离线功能和推送通知会失效。详见 docs/22-sw-block.md。
+
 ## 1.4.6 — 2026-12-12
 
 ### 新增

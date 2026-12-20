@@ -3,6 +3,7 @@ const THEME_KEY = "jogetSkinTheme";
 const CHIME_KEY = "jogetSkinSaveChime";
 const SOUND_KEY = "jogetSkinChimeSound";
 const CHECKED_AT_KEY = "jogetSkinUpdateCheckedAt";
+const SWBLOCK_KEY = "jogetSkinBlockSw";
 const UPDATE_URL = "https://noowxela.github.io/joget-skin/updates.json";
 const CHANGELOG_URL = "https://noowxela.github.io/joget-skin/changelog.html";
 const ADDON_ID_FALLBACK = "joget-skin@alexwoon";
@@ -15,6 +16,7 @@ const themeSelect = document.getElementById("theme");
 const chimeBox = document.getElementById("chime");
 const chimeRow = document.getElementById("chime-row");
 const soundSelect = document.getElementById("sound");
+const swBlockBox = document.getElementById("swblock");
 const previewBtn = document.getElementById("preview");
 const checkBtn = document.getElementById("update-check");
 const statusEl = document.getElementById("update-status");
@@ -278,12 +280,13 @@ function syncDisabled() {
 }
 
 browser.storage.local
-  .get({ [ENABLED_KEY]: true, [THEME_KEY]: "default", [CHIME_KEY]: true, [SOUND_KEY]: JogetSkinChime.DEFAULT, [CHECKED_AT_KEY]: 0 })
+  .get({ [ENABLED_KEY]: true, [THEME_KEY]: "default", [CHIME_KEY]: true, [SOUND_KEY]: JogetSkinChime.DEFAULT, [CHECKED_AT_KEY]: 0, [SWBLOCK_KEY]: false })
   .then((result) => {
     checkbox.checked = result[ENABLED_KEY] !== false;
     themeSelect.value = result[THEME_KEY] === "indigo" ? "indigo" : "default";
     chimeBox.checked = result[CHIME_KEY] !== false;
     soundSelect.value = JogetSkinChime.SOUNDS[result[SOUND_KEY]] ? result[SOUND_KEY] : JogetSkinChime.DEFAULT;
+    swBlockBox.checked = result[SWBLOCK_KEY] === true;
     syncDisabled();
     const last = Number(result[CHECKED_AT_KEY]) || 0;
     if (Date.now() - last >= DAY_MS) {
@@ -324,6 +327,10 @@ function preview() {
 soundSelect.addEventListener("change", () => {
   browser.storage.local.set({ [SOUND_KEY]: soundSelect.value });
   preview();
+});
+
+swBlockBox.addEventListener("change", () => {
+  browser.storage.local.set({ [SWBLOCK_KEY]: swBlockBox.checked });
 });
 
 previewBtn.addEventListener("click", preview);
