@@ -15,6 +15,7 @@ import {
   escapeHtml,
   renderInline,
   renderIndex,
+  MAX_RELEASES,
   generate,
   HEADING_RE,
 } from "../scripts/gen-pages.mjs";
@@ -149,6 +150,22 @@ test("repo CHANGELOG.md parses; newest entry is the manifest version; includes 1
   const html = renderIndex(doc, { latestVersion: "1.4.1" });
   assert(html.includes("下载 1.4.1 签名包"), "live changelog download");
   assert(html.includes("自托管自动更新") || html.includes("自动更新"), "1.4.1 text");
+});
+
+test("pages list only the latest MAX_RELEASES versions and link older ones to GitHub Releases", () => {
+  const md = fs.readFileSync(path.join(ROOT, "CHANGELOG.md"), "utf8");
+  const doc = parseChangelog(md);
+  assert(MAX_RELEASES === 10, "MAX_RELEASES should be 10");
+  assert(doc.versions.length > MAX_RELEASES, "repo changelog should have more than 10 versions");
+  const html = renderIndex(doc, { latestVersion: doc.versions[0].version });
+  const ids = [...html.matchAll(/<article class="release[^"]*" id="v([^"]+)"/g)].map((m) => m[1]);
+  assert(ids.join(",") === doc.versions.slice(0, MAX_RELEASES).map((v) => v.version).join(","), ids.join(","));
+  assert(!html.includes('id="v' + doc.versions[MAX_RELEASES].version + '"'), "older version leaked");
+  const hidden = doc.versions.length - MAX_RELEASES;
+  assert(html.includes("另有 " + hidden + " 个历史版本"), "hidden count");
+  assert(html.includes('href="https://github.com/noowxela/joget-skin/releases"'), "releases link");
+  const small = renderIndex(parseChangelog(SAMPLE), { latestVersion: "1.4.1" });
+  assert(!small.includes('<aside class="older-releases">') && !small.includes('<a class="versions-more"'), "no callout when <= 10 versions");
 });
 
 console.log(`\n${ran - failed}/${ran} passed, ${failed} failed`);

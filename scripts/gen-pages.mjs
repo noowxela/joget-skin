@@ -20,6 +20,8 @@ export const SECTION_NAMES = ["新增", "改进", "修复"];
 
 const DEFAULT_REPO = "https://github.com/noowxela/joget-skin";
 const DEFAULT_PAGES = "https://noowxela.github.io/joget-skin";
+// Only the newest releases are listed on the Pages site; older ones live on GitHub Releases.
+export const MAX_RELEASES = 10;
 
 export function escapeHtml(str) {
   return String(str)
@@ -161,9 +163,19 @@ export function renderIndex(doc, opts = {}) {
   const pages = opts.pagesUrl || DEFAULT_PAGES;
   const updatesUrl = opts.updatesUrl || `${pages}/updates.json`;
   const download = opts.xpiUrl || xpiUrl(latest, { repo });
-  const nav = doc.versions.map((v) => `<a href="#v${escapeHtml(v.version)}">${escapeHtml(v.version)}</a>`).join(" · ");
+  const visible = doc.versions.slice(0, MAX_RELEASES);
+  const hiddenCount = doc.versions.length - visible.length;
+  const releasesUrl = `${repo}/releases`;
+  const nav = visible.map((v) => `<a href="#v${escapeHtml(v.version)}">${escapeHtml(v.version)}</a>`).join(" · ")
+    + (hiddenCount > 0 ? ` · <a class="versions-more" href="${escapeHtml(releasesUrl)}">更多 →</a>` : "");
   const intro = doc.intro.map((p) => `      <p>${renderInline(p)}</p>`).join("\n");
-  const articles = doc.versions.map((v) => renderVersion(v, { latest: v.version === latest, repo })).join("\n");
+  const articles = visible.map((v) => renderVersion(v, { latest: v.version === latest, repo })).join("\n");
+  const older = hiddenCount > 0
+    ? `
+    <aside class="older-releases">
+      <p>这里只显示最近 ${MAX_RELEASES} 个版本。更多更早版本（另有 ${hiddenCount} 个历史版本）请前往 <a href="${escapeHtml(releasesUrl)}">GitHub Releases 查看 ↗</a></p>
+    </aside>`
+    : "";
 
   return `<!DOCTYPE html>
 <html lang="zh-Hans">
@@ -368,6 +380,16 @@ export function renderIndex(doc, opts = {}) {
       padding: 0.05em 0.35em;
       border-radius: 4px;
     }
+    .versions-more { font-weight: 600; }
+    .older-releases {
+      margin: 0;
+      padding: 1.5rem 1.25rem;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      color: var(--muted);
+    }
+    .older-releases p { margin: 0; }
+    .older-releases a { font-weight: 600; }
     footer {
       margin-top: 2.5rem;
       padding-top: 1rem;
@@ -412,7 +434,7 @@ export function renderIndex(doc, opts = {}) {
     <h2 id="changelog-title"><a id="changelog"></a>更新日志</h2>
 ${intro}
     <nav class="versions">${nav}</nav>
-${articles}
+${articles}${older}
 
     <footer>
       <p>gecko id <code>joget-skin@alexwoon</code> · 需要 Firefox 142 或更高版本。日志原文在仓库的 <a href="${escapeHtml(repo)}/blob/main/CHANGELOG.md">CHANGELOG.md</a>。</p>
