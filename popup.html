@@ -172,6 +172,11 @@
       </select>
       <button type="button" id="preview">试听</button>
     </div>
+    <label class="check-row" id="swblock-row">
+      <input type="checkbox" id="swblock" />
+      <span>不让 Joget 注册 Service Worker（PWA 缓存）</span>
+    </label>
+    <p class="hint">勾上后会注销本站已有的 Joget Service Worker、清掉它的缓存，刷新页面后生效；不受上面「启用」开关影响。离线功能和推送通知会失效。</p>
     <p class="hint">关闭后隐藏项、App Composer 布局、主题和提示音全部还原成 Joget 原样，不用刷新页面。</p>
     <script src="compat.js"></script>
     <script src="chime-sound.js"></script>

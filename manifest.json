@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Joget Skin (builder + userview)",
-  "version": "1.4.6",
+  "version": "1.4.7",
   "description": "Declutter tweaks, App Composer layout, optional Indigo theme and a save chime for Joget DX 9 builders and userview pages (toggleable).",
   "icons": {
     "16": "icons/fox-16.png",
@@ -52,6 +52,19 @@
       ],
       "run_at": "document_start",
       "all_frames": true
+    },
+    {
+      "matches": [
+        "*://*/jw/web/console/*",
+        "*://*/jw/web/userview/*",
+        "*://*/jw/web/embed/userview/*"
+      ],
+      "js": [
+        "compat.js",
+        "swblock.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": false
     },
     {
       "matches": [
@@ -126,7 +139,8 @@
       "resources": [
         "pcopy-page.js",
         "ucopy-page.js",
-        "lanereorder-page.js"
+        "lanereorder-page.js",
+        "swblock-page.js"
       ],
       "matches": [
         "*://*/jw/*"
