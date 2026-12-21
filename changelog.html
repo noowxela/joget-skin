@@ -151,7 +151,7 @@
     <h1>更新日志</h1>
     <p class="lead">给 Joget DX 9 用的个人扩展：整理 Builder 和 userview 界面，并加上一些好用的工具。不在 AMO 公开目录上架，用签过名的 xpi 自己分发。</p>
     <p class="actions">
-      <a class="btn" href="https://github.com/noowxela/joget-skin/releases/download/v1.4.6/joget-skin-1.4.6.xpi">下载 1.4.6 签名包（.xpi）</a>
+      <a class="btn" href="https://github.com/noowxela/joget-skin/releases/download/v1.4.7/joget-skin-1.4.7.xpi">下载 1.4.7 签名包（.xpi）</a>
       <span class="links">
         <a href="https://github.com/noowxela/joget-skin/releases">所有版本</a>
         <a href="#install">安装说明</a>
@@ -180,7 +180,14 @@
     <h2 id="changelog-title"><a id="changelog"></a>更新日志</h2>
       <p>Joget Skin 的用户可见变更，按版本从新到旧排列。日期为马来西亚时间（Asia/Kuala_Lumpur）。</p>
       <p>1.4.1 起可在 <a href="https://noowxela.github.io/joget-skin/">GitHub Pages</a> 查看本页，也可直接阅读仓库里的这份文件。</p>
-    <nav class="versions"><a href="#v1.4.6">1.4.6</a> · <a href="#v1.4.5">1.4.5</a> · <a href="#v1.4.4">1.4.4</a> · <a href="#v1.4.3">1.4.3</a> · <a href="#v1.4.2">1.4.2</a> · <a href="#v1.4.1">1.4.1</a> · <a href="#v1.4.0">1.4.0</a> · <a href="#v1.3.10">1.3.10</a> · <a href="#v1.3.9">1.3.9</a> · <a href="#v1.3.8">1.3.8</a> · <a href="#v1.3.7">1.3.7</a> · <a href="#v1.3.6">1.3.6</a> · <a href="#v1.3.5">1.3.5</a> · <a href="#v1.3.4">1.3.4</a> · <a href="#v1.3.3">1.3.3</a> · <a href="#v1.3.2">1.3.2</a> · <a href="#v1.3.1">1.3.1</a> · <a href="#v1.3.0">1.3.0</a> · <a href="#v1.2.0">1.2.0</a> · <a href="#v1.1.0">1.1.0</a> · <a href="#v1.0.0">1.0.0</a></nav>
+    <nav class="versions"><a href="#v1.4.7">1.4.7</a> · <a href="#v1.4.6">1.4.6</a> · <a href="#v1.4.5">1.4.5</a> · <a href="#v1.4.4">1.4.4</a> · <a href="#v1.4.3">1.4.3</a> · <a href="#v1.4.2">1.4.2</a> · <a href="#v1.4.1">1.4.1</a> · <a href="#v1.4.0">1.4.0</a> · <a href="#v1.3.10">1.3.10</a> · <a href="#v1.3.9">1.3.9</a> · <a href="#v1.3.8">1.3.8</a> · <a href="#v1.3.7">1.3.7</a> · <a href="#v1.3.6">1.3.6</a> · <a href="#v1.3.5">1.3.5</a> · <a href="#v1.3.4">1.3.4</a> · <a href="#v1.3.3">1.3.3</a> · <a href="#v1.3.2">1.3.2</a> · <a href="#v1.3.1">1.3.1</a> · <a href="#v1.3.0">1.3.0</a> · <a href="#v1.2.0">1.2.0</a> · <a href="#v1.1.0">1.1.0</a> · <a href="#v1.0.0">1.0.0</a></nav>
+      <article class="release" id="v1.4.7">
+        <h2><a href="#v1.4.7">1.4.7</a> <time datetime="2026-12-21">2026-12-21</time></h2>
+        <h3>新增</h3>
+        <ul>
+          <li>工具栏弹窗新增「不让 Joget 注册 Service Worker（PWA 缓存）」开关（默认关闭）。Joget 的 PWA Service Worker 会把几乎每个 GET 响应存进浏览器的 Cache Storage，没有上限也不过期，用久了页面会越来越卡（开无痕窗口就不卡）。勾上后：本站已有的 Joget Service Worker 会被注销、缓存被清掉，之后也不会再注册。刷新页面后生效。这个开关不受「启用 Joget Skin」影响；离线功能和推送通知会失效。详见 docs/22-sw-block.md。</li>
+        </ul>
+      </article>
       <article class="release" id="v1.4.6">
         <h2><a href="#v1.4.6">1.4.6</a> <time datetime="2026-12-12">2026-12-12</time></h2>
         <h3>新增</h3>

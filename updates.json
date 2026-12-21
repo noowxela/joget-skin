@@ -61,6 +61,16 @@
               "strict_min_version": "142.0"
             }
           }
+        },
+        {
+          "version": "1.4.7",
+          "update_link": "https://github.com/noowxela/joget-skin/releases/download/v1.4.7/joget-skin-1.4.7.xpi",
+          "update_hash": "sha256:12c7589921a56a6e3b3524196a2e16175949dcd54182e4bec9af58ac2043bb65",
+          "applications": {
+            "gecko": {
+              "strict_min_version": "142.0"
+            }
+          }
         }
       ]
     }
