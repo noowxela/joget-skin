@@ -232,6 +232,10 @@ if [ "$DRY_RUN" -eq 1 ]; then
   exit 0
 fi
 
+# Release notes: this version's CHANGELOG.md body plus the install note.
+NOTES_FILE="$WORKDIR/release-notes.md"
+node scripts/release-notes.mjs "$TARGET" --changelog CHANGELOG.md --output "$NOTES_FILE"
+
 git remote get-url "$REMOTE" >/dev/null 2>&1 || die "no git remote named $REMOTE. Create the GitHub repo and add it first (see docs/15-auto-update.md)."
 
 git push "$REMOTE" HEAD
@@ -244,7 +248,7 @@ else
   gh release create "v$TARGET" "$SIGNED_XPI" \
     --repo "${OWNER}/${NAME}" \
     --title "Joget Skin v$TARGET" \
-    --notes "Signed self-hosted build of Joget Skin v${TARGET}. Install the .xpi once (about:addons → Install Add-on From File); later versions update automatically. See docs/15-auto-update.md."
+    --notes-file "$NOTES_FILE"
 fi
 
 PAGES_DIR="$WORKDIR/pages"
