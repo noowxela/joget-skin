@@ -20,8 +20,25 @@ export const SECTION_NAMES = ["新增", "改进", "修复"];
 
 const DEFAULT_REPO = "https://github.com/noowxela/joget-skin";
 const DEFAULT_PAGES = "https://noowxela.github.io/joget-skin";
-// Only the newest releases are listed on the Pages site; older ones live on GitHub Releases.
+// Only the newest releases are listed on the Pages site; older ones are in CHANGELOG.md.
 export const MAX_RELEASES = 10;
+// GitHub Releases exist from this version on; older versions get no "GitHub Release" link.
+export const MIN_GITHUB_RELEASE = "1.4.1";
+
+/** Compare dotted versions numerically: 1.3.10 < 1.4.1, 1.4.10 > 1.4.1. */
+export function compareVersions(a, b) {
+  const pa = String(a).replace(/^v/i, "").split(".").map((n) => parseInt(n, 10) || 0);
+  const pb = String(b).replace(/^v/i, "").split(".").map((n) => parseInt(n, 10) || 0);
+  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+    const d = (pa[i] || 0) - (pb[i] || 0);
+    if (d !== 0) return d < 0 ? -1 : 1;
+  }
+  return 0;
+}
+
+export function hasGithubRelease(version) {
+  return compareVersions(version, MIN_GITHUB_RELEASE) >= 0;
+}
 
 export function escapeHtml(str) {
   return String(str)
@@ -144,11 +161,13 @@ function renderVersion(v, { latest = false, repo = DEFAULT_REPO } = {}) {
   const ver = escapeHtml(v.version);
   const badge = latest ? `\n          <span class="latest-badge">最新</span>` : "";
   const releaseLink = `${repo}/releases/tag/v${encodeURIComponent(v.version)}`;
+  const releaseAnchor = hasGithubRelease(v.version)
+    ? `\n          <a class="release-link" href="${escapeHtml(releaseLink)}">GitHub Release ↗</a>`
+    : "";
   return `      <article class="release${latest ? " is-latest" : ""}" id="v${ver}">
         <div class="release-side">
           <h2><a href="#v${ver}">${ver}</a></h2>${badge}
-          <time datetime="${escapeHtml(v.date)}">${escapeHtml(v.date)}</time>
-          <a class="release-link" href="${escapeHtml(releaseLink)}">GitHub Release ↗</a>
+          <time datetime="${escapeHtml(v.date)}">${escapeHtml(v.date)}</time>${releaseAnchor}
         </div>
         <div class="release-body">
 ${parts.filter(Boolean).join("\n")}
@@ -165,15 +184,15 @@ export function renderIndex(doc, opts = {}) {
   const download = opts.xpiUrl || xpiUrl(latest, { repo });
   const visible = doc.versions.slice(0, MAX_RELEASES);
   const hiddenCount = doc.versions.length - visible.length;
-  const releasesUrl = `${repo}/releases`;
+  const fullChangelogUrl = `${repo}/blob/main/CHANGELOG.md`;
   const nav = visible.map((v) => `<a href="#v${escapeHtml(v.version)}">${escapeHtml(v.version)}</a>`).join(" · ")
-    + (hiddenCount > 0 ? ` · <a class="versions-more" href="${escapeHtml(releasesUrl)}">更多 →</a>` : "");
+    + (hiddenCount > 0 ? ` · <a class="versions-more" href="${escapeHtml(fullChangelogUrl)}">更多 →</a>` : "");
   const intro = doc.intro.map((p) => `      <p>${renderInline(p)}</p>`).join("\n");
   const articles = visible.map((v) => renderVersion(v, { latest: v.version === latest, repo })).join("\n");
   const older = hiddenCount > 0
     ? `
     <aside class="older-releases">
-      <p>这里只显示最近 ${MAX_RELEASES} 个版本。更多更早版本（另有 ${hiddenCount} 个历史版本）请前往 <a href="${escapeHtml(releasesUrl)}">GitHub Releases 查看 ↗</a></p>
+      <p>这里只显示最近 ${MAX_RELEASES} 个版本。更多更早版本（另有 ${hiddenCount} 个历史版本）请查看 <a href="${escapeHtml(fullChangelogUrl)}">完整 CHANGELOG.md ↗</a></p>
     </aside>`
     : "";
 

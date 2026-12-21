@@ -16,6 +16,9 @@ import {
   renderInline,
   renderIndex,
   MAX_RELEASES,
+  MIN_GITHUB_RELEASE,
+  compareVersions,
+  hasGithubRelease,
   generate,
   HEADING_RE,
 } from "../scripts/gen-pages.mjs";
@@ -152,7 +155,7 @@ test("repo CHANGELOG.md parses; newest entry is the manifest version; includes 1
   assert(html.includes("自托管自动更新") || html.includes("自动更新"), "1.4.1 text");
 });
 
-test("pages list only the latest MAX_RELEASES versions and link older ones to GitHub Releases", () => {
+test("pages list only the latest MAX_RELEASES versions and link older ones to CHANGELOG.md", () => {
   const md = fs.readFileSync(path.join(ROOT, "CHANGELOG.md"), "utf8");
   const doc = parseChangelog(md);
   assert(MAX_RELEASES === 10, "MAX_RELEASES should be 10");
@@ -163,9 +166,38 @@ test("pages list only the latest MAX_RELEASES versions and link older ones to Gi
   assert(!html.includes('id="v' + doc.versions[MAX_RELEASES].version + '"'), "older version leaked");
   const hidden = doc.versions.length - MAX_RELEASES;
   assert(html.includes("另有 " + hidden + " 个历史版本"), "hidden count");
-  assert(html.includes('href="https://github.com/noowxela/joget-skin/releases"'), "releases link");
+  assert(html.includes('<a class="versions-more" href="https://github.com/noowxela/joget-skin/blob/main/CHANGELOG.md">'), "jump bar more -> CHANGELOG.md");
+  assert(html.includes('完整 CHANGELOG.md'), "older note wording");
+  assert(!html.includes('<a class="versions-more" href="https://github.com/noowxela/joget-skin/releases"'), "jump bar must not point to Releases");
   const small = renderIndex(parseChangelog(SAMPLE), { latestVersion: "1.4.1" });
   assert(!small.includes('<aside class="older-releases">') && !small.includes('<a class="versions-more"'), "no callout when <= 10 versions");
+});
+
+test("GitHub Release link only for versions >= 1.4.1; older-versions links go to CHANGELOG.md", () => {
+  assert(MIN_GITHUB_RELEASE === "1.4.1", "MIN_GITHUB_RELEASE");
+  assert(compareVersions("1.3.10", "1.4.1") < 0, "1.3.10 < 1.4.1");
+  assert(compareVersions("1.4.10", "1.4.1") > 0, "1.4.10 > 1.4.1");
+  assert(compareVersions("1.4.1", "1.4.1") === 0, "equal");
+  assert(hasGithubRelease("1.4.1") && hasGithubRelease("1.4.7") && !hasGithubRelease("1.4.0") && !hasGithubRelease("1.3.10"), "hasGithubRelease");
+  const md = fs.readFileSync(path.join(ROOT, "CHANGELOG.md"), "utf8");
+  const html = renderIndex(parseChangelog(md), { latestVersion: "1.4.7" });
+  const side = (v) => {
+    const m = html.match(new RegExp('<article class="release[^"]*" id="v' + v.replace(/\./g, "\\.") + '">([\\s\\S]*?)<div class="release-body">'));
+    assert(m, "no entry for " + v);
+    return m[1];
+  };
+  for (const v of ["1.4.7", "1.4.1"]) {
+    assert(side(v).includes('href="https://github.com/noowxela/joget-skin/releases/tag/v' + v + '"'), v + " should link its GitHub Release");
+    assert(side(v).includes("GitHub Release ↗"), v + " link text");
+  }
+  for (const v of ["1.4.0", "1.3.10", "1.3.9"]) {
+    assert(!side(v).includes("releases/tag/"), v + " must not link a GitHub Release");
+    assert(!side(v).includes("release-link"), v + " must not render release-link");
+  }
+  assert(!html.includes("releases/tag/v1.3.") && !html.includes("releases/tag/v1.4.0"), "no tag links for < 1.4.1");
+  const note = html.match(/<aside class="older-releases">([\s\S]*?)<\/aside>/);
+  assert(note && note[1].includes('href="https://github.com/noowxela/joget-skin/blob/main/CHANGELOG.md"'), "bottom note -> CHANGELOG.md");
+  assert(note && !note[1].includes("/releases"), "bottom note must not point to Releases");
 });
 
 console.log(`\n${ran - failed}/${ran} passed, ${failed} failed`);
