@@ -134,14 +134,23 @@ function sectionList(label, items) {
   return `        <h3>${escapeHtml(label)}</h3>\n        <ul>\n${lis}\n        </ul>`;
 }
 
-function renderVersion(v) {
-  const notes = v.notes.map((n) => `        <p>${renderInline(n)}</p>`).join("\n");
+function renderVersion(v, { latest = false, repo = DEFAULT_REPO } = {}) {
+  const notes = v.notes.map((n) => `          <p>${renderInline(n)}</p>`).join("\n");
   const parts = [notes];
   for (const name of SECTION_NAMES) parts.push(sectionList(name, v.sections[name]));
   for (const [name, items] of Object.entries(v.extra || {})) parts.push(sectionList(name, items));
-  return `      <article class="release" id="v${escapeHtml(v.version)}">
-        <h2><a href="#v${escapeHtml(v.version)}">${escapeHtml(v.version)}</a> <time datetime="${escapeHtml(v.date)}">${escapeHtml(v.date)}</time></h2>
+  const ver = escapeHtml(v.version);
+  const badge = latest ? `\n          <span class="latest-badge">最新</span>` : "";
+  const releaseLink = `${repo}/releases/tag/v${encodeURIComponent(v.version)}`;
+  return `      <article class="release${latest ? " is-latest" : ""}" id="v${ver}">
+        <div class="release-side">
+          <h2><a href="#v${ver}">${ver}</a></h2>${badge}
+          <time datetime="${escapeHtml(v.date)}">${escapeHtml(v.date)}</time>
+          <a class="release-link" href="${escapeHtml(releaseLink)}">GitHub Release ↗</a>
+        </div>
+        <div class="release-body">
 ${parts.filter(Boolean).join("\n")}
+        </div>
       </article>`;
 }
 
@@ -154,7 +163,7 @@ export function renderIndex(doc, opts = {}) {
   const download = opts.xpiUrl || xpiUrl(latest, { repo });
   const nav = doc.versions.map((v) => `<a href="#v${escapeHtml(v.version)}">${escapeHtml(v.version)}</a>`).join(" · ");
   const intro = doc.intro.map((p) => `      <p>${renderInline(p)}</p>`).join("\n");
-  const articles = doc.versions.map(renderVersion).join("\n");
+  const articles = doc.versions.map((v) => renderVersion(v, { latest: v.version === latest, repo })).join("\n");
 
   return `<!DOCTYPE html>
 <html lang="zh-Hans">
@@ -202,9 +211,9 @@ export function renderIndex(doc, opts = {}) {
     a { color: var(--link); text-underline-offset: 0.15em; }
     a:hover { text-decoration-thickness: 2px; }
     main {
-      max-width: 42rem;
+      max-width: 1100px;
       margin: 0 auto;
-      padding: 2.5rem 1.25rem 4.5rem;
+      padding: 3rem 2rem 5rem;
     }
     .eyebrow {
       margin: 0 0 0.4rem;
@@ -260,34 +269,99 @@ export function renderIndex(doc, opts = {}) {
       font-size: 0.92rem;
       line-height: 1.85;
     }
+    /* Each release: version / date on the left, description on the right. */
     .release {
+      display: grid;
+      grid-template-columns: 200px minmax(0, 1fr);
+      column-gap: 3rem;
       border-top: 1px solid var(--border);
-      padding: 1.25rem 0 0.4rem;
+      padding: 2.25rem 0 2.25rem;
+      scroll-margin-top: 1.5rem;
     }
+    .release-side {
+      position: sticky;
+      top: 1.75rem;
+      align-self: start;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.3rem;
+      min-width: 0;
+      padding-left: 1rem;
+      border-left: 2px solid var(--border);
+    }
+    .release.is-latest .release-side { border-left-color: var(--accent); }
     .release h2 {
-      margin: 0 0 0.55rem;
-      font-size: 1.2rem;
+      margin: 0;
+      font-size: 1.6rem;
       font-weight: 650;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      font-variant-numeric: tabular-nums;
     }
     .release h2 a { color: inherit; text-decoration: none; }
     .release h2 a:hover { text-decoration: underline; }
+    .release h2 a::before { content: "v"; color: var(--muted); font-weight: 500; margin-right: 0.05em; }
+    .latest-badge {
+      display: inline-block;
+      margin-top: 0.15rem;
+      padding: 0.05rem 0.55rem;
+      border-radius: 999px;
+      background: var(--accent);
+      color: var(--accent-fg);
+      font-size: 0.74rem;
+      font-weight: 650;
+      letter-spacing: 0.04em;
+      line-height: 1.5;
+    }
     .release time {
-      margin-left: 0.45rem;
       color: var(--muted);
       font-size: 0.92rem;
       font-weight: 500;
+      font-variant-numeric: tabular-nums;
     }
+    .release-link {
+      margin-top: 0.35rem;
+      color: var(--muted);
+      font-size: 0.85rem;
+      text-decoration: none;
+    }
+    .release-link:hover { color: var(--link); text-decoration: underline; }
+    .release-body { min-width: 0; }
     .release h3 {
-      margin: 0.85rem 0 0.3rem;
+      margin: 1.1rem 0 0.35rem;
       font-size: 0.78rem;
       font-weight: 650;
       letter-spacing: 0.08em;
       color: var(--muted);
       text-transform: none;
     }
+    .release-body > h3:first-child, .release-body > p:first-child { margin-top: 0.15rem; }
     .release ul { margin: 0.15rem 0 0.4rem; padding-left: 1.2rem; }
-    .release li { margin: 0.28rem 0; }
+    .release li { margin: 0.4rem 0; padding-left: 0.15rem; }
+    .release li::marker { color: var(--muted); }
     .release p { margin: 0.4rem 0 0.6rem; }
+    .release li, .release p { overflow-wrap: anywhere; }
+    .release code { overflow-wrap: anywhere; word-break: break-word; }
+    @media (max-width: 768px) {
+      main { padding: 2rem 1.15rem 3.5rem; }
+      .release {
+        grid-template-columns: minmax(0, 1fr);
+        row-gap: 0.9rem;
+        padding: 1.5rem 0 1.5rem;
+      }
+      .release-side {
+        position: static;
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 0.35rem 0.7rem;
+        padding-left: 0.75rem;
+      }
+      .release h2 { font-size: 1.35rem; }
+      .latest-badge { margin-top: 0; align-self: center; }
+      .release-link { margin-top: 0; margin-left: auto; }
+    }
     code {
       font: 0.9em/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       background: var(--chip);
