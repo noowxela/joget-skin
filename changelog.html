@@ -44,9 +44,9 @@
     a { color: var(--link); text-underline-offset: 0.15em; }
     a:hover { text-decoration-thickness: 2px; }
     main {
-      max-width: 42rem;
+      max-width: 1100px;
       margin: 0 auto;
-      padding: 2.5rem 1.25rem 4.5rem;
+      padding: 3rem 2rem 5rem;
     }
     .eyebrow {
       margin: 0 0 0.4rem;
@@ -102,34 +102,99 @@
       font-size: 0.92rem;
       line-height: 1.85;
     }
+    /* Each release: version / date on the left, description on the right. */
     .release {
+      display: grid;
+      grid-template-columns: 200px minmax(0, 1fr);
+      column-gap: 3rem;
       border-top: 1px solid var(--border);
-      padding: 1.25rem 0 0.4rem;
+      padding: 2.25rem 0 2.25rem;
+      scroll-margin-top: 1.5rem;
     }
+    .release-side {
+      position: sticky;
+      top: 1.75rem;
+      align-self: start;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.3rem;
+      min-width: 0;
+      padding-left: 1rem;
+      border-left: 2px solid var(--border);
+    }
+    .release.is-latest .release-side { border-left-color: var(--accent); }
     .release h2 {
-      margin: 0 0 0.55rem;
-      font-size: 1.2rem;
+      margin: 0;
+      font-size: 1.6rem;
       font-weight: 650;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      font-variant-numeric: tabular-nums;
     }
     .release h2 a { color: inherit; text-decoration: none; }
     .release h2 a:hover { text-decoration: underline; }
+    .release h2 a::before { content: "v"; color: var(--muted); font-weight: 500; margin-right: 0.05em; }
+    .latest-badge {
+      display: inline-block;
+      margin-top: 0.15rem;
+      padding: 0.05rem 0.55rem;
+      border-radius: 999px;
+      background: var(--accent);
+      color: var(--accent-fg);
+      font-size: 0.74rem;
+      font-weight: 650;
+      letter-spacing: 0.04em;
+      line-height: 1.5;
+    }
     .release time {
-      margin-left: 0.45rem;
       color: var(--muted);
       font-size: 0.92rem;
       font-weight: 500;
+      font-variant-numeric: tabular-nums;
     }
+    .release-link {
+      margin-top: 0.35rem;
+      color: var(--muted);
+      font-size: 0.85rem;
+      text-decoration: none;
+    }
+    .release-link:hover { color: var(--link); text-decoration: underline; }
+    .release-body { min-width: 0; }
     .release h3 {
-      margin: 0.85rem 0 0.3rem;
+      margin: 1.1rem 0 0.35rem;
       font-size: 0.78rem;
       font-weight: 650;
       letter-spacing: 0.08em;
       color: var(--muted);
       text-transform: none;
     }
+    .release-body > h3:first-child, .release-body > p:first-child { margin-top: 0.15rem; }
     .release ul { margin: 0.15rem 0 0.4rem; padding-left: 1.2rem; }
-    .release li { margin: 0.28rem 0; }
+    .release li { margin: 0.4rem 0; padding-left: 0.15rem; }
+    .release li::marker { color: var(--muted); }
     .release p { margin: 0.4rem 0 0.6rem; }
+    .release li, .release p { overflow-wrap: anywhere; }
+    .release code { overflow-wrap: anywhere; word-break: break-word; }
+    @media (max-width: 768px) {
+      main { padding: 2rem 1.15rem 3.5rem; }
+      .release {
+        grid-template-columns: minmax(0, 1fr);
+        row-gap: 0.9rem;
+        padding: 1.5rem 0 1.5rem;
+      }
+      .release-side {
+        position: static;
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 0.35rem 0.7rem;
+        padding-left: 0.75rem;
+      }
+      .release h2 { font-size: 1.35rem; }
+      .latest-badge { margin-top: 0; align-self: center; }
+      .release-link { margin-top: 0; margin-left: auto; }
+    }
     code {
       font: 0.9em/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       background: var(--chip);
@@ -181,15 +246,27 @@
       <p>Joget Skin 的用户可见变更，按版本从新到旧排列。日期为马来西亚时间（Asia/Kuala_Lumpur）。</p>
       <p>1.4.1 起可在 <a href="https://noowxela.github.io/joget-skin/">GitHub Pages</a> 查看本页，也可直接阅读仓库里的这份文件。</p>
     <nav class="versions"><a href="#v1.4.7">1.4.7</a> · <a href="#v1.4.6">1.4.6</a> · <a href="#v1.4.5">1.4.5</a> · <a href="#v1.4.4">1.4.4</a> · <a href="#v1.4.3">1.4.3</a> · <a href="#v1.4.2">1.4.2</a> · <a href="#v1.4.1">1.4.1</a> · <a href="#v1.4.0">1.4.0</a> · <a href="#v1.3.10">1.3.10</a> · <a href="#v1.3.9">1.3.9</a> · <a href="#v1.3.8">1.3.8</a> · <a href="#v1.3.7">1.3.7</a> · <a href="#v1.3.6">1.3.6</a> · <a href="#v1.3.5">1.3.5</a> · <a href="#v1.3.4">1.3.4</a> · <a href="#v1.3.3">1.3.3</a> · <a href="#v1.3.2">1.3.2</a> · <a href="#v1.3.1">1.3.1</a> · <a href="#v1.3.0">1.3.0</a> · <a href="#v1.2.0">1.2.0</a> · <a href="#v1.1.0">1.1.0</a> · <a href="#v1.0.0">1.0.0</a></nav>
-      <article class="release" id="v1.4.7">
-        <h2><a href="#v1.4.7">1.4.7</a> <time datetime="2026-12-21">2026-12-21</time></h2>
+      <article class="release is-latest" id="v1.4.7">
+        <div class="release-side">
+          <h2><a href="#v1.4.7">1.4.7</a></h2>
+          <span class="latest-badge">最新</span>
+          <time datetime="2026-12-21">2026-12-21</time>
+          <a class="release-link" href="https://github.com/noowxela/joget-skin/releases/tag/v1.4.7">GitHub Release ↗</a>
+        </div>
+        <div class="release-body">
         <h3>新增</h3>
         <ul>
           <li>工具栏弹窗新增「不让 Joget 注册 Service Worker（PWA 缓存）」开关（默认关闭）。Joget 的 PWA Service Worker 会把几乎每个 GET 响应存进浏览器的 Cache Storage，没有上限也不过期，用久了页面会越来越卡（开无痕窗口就不卡）。勾上后：本站已有的 Joget Service Worker 会被注销、缓存被清掉，之后也不会再注册。刷新页面后生效。这个开关不受「启用 Joget Skin」影响；离线功能和推送通知会失效。详见 docs/22-sw-block.md。</li>
         </ul>
+        </div>
       </article>
       <article class="release" id="v1.4.6">
-        <h2><a href="#v1.4.6">1.4.6</a> <time datetime="2026-12-12">2026-12-12</time></h2>
+        <div class="release-side">
+          <h2><a href="#v1.4.6">1.4.6</a></h2>
+          <time datetime="2026-12-12">2026-12-12</time>
+          <a class="release-link" href="https://github.com/noowxela/joget-skin/releases/tag/v1.4.6">GitHub Release ↗</a>
+        </div>
+        <div class="release-body">
         <h3>新增</h3>
         <ul>
           <li><strong>拖动调整 Process Builder 的参与者泳道顺序</strong>：每条泳道左上角有个 ↕ 把手，上下拖动、松手就换位置，泳道里的活动跟着走，保存后顺序也跟着变（Joget 自己不能拖泳道）。可撤销 / 重做，拖动中按 Esc 取消。详见 docs/21-lane-reorder.md。</li>
@@ -199,9 +276,15 @@
           <li>左侧面板的把手不再浮在 Builder 的 Settings（设置）页中间，只在 Design 视图显示。</li>
           <li>「Joget Skin ▾」菜单的提示不再盖住菜单项：悬停约 0.6 秒才出现，放在菜单旁边，点击、滚动或移开就消失；Joget 自带的提示也不再拦截鼠标。</li>
         </ul>
+        </div>
       </article>
       <article class="release" id="v1.4.5">
-        <h2><a href="#v1.4.5">1.4.5</a> <time datetime="2026-12-03">2026-12-03</time></h2>
+        <div class="release-side">
+          <h2><a href="#v1.4.5">1.4.5</a></h2>
+          <time datetime="2026-12-03">2026-12-03</time>
+          <a class="release-link" href="https://github.com/noowxela/joget-skin/releases/tag/v1.4.5">GitHub Release ↗</a>
+        </div>
+        <div class="release-body">
         <h3>新增</h3>
         <ul>
           <li><strong>Chrome / Edge 版</strong>：同一份源码用 <code>npm run build:chrome</code> 生成，在 <code>chrome://extensions</code> 打开开发者模式后「加载已解压的扩展程序」安装。Chrome 版不会自动更新。详见 docs/19-chrome.md。</li>
@@ -212,9 +295,15 @@
         <ul>
           <li>保存提示音有时不响：Process Builder（网址 <code>.../process/builder</code>）以前完全不响；从 App Composer 点进 Form / List / UI Builder（Joget 不刷新页面）也不响。现在都会响，保存失败仍然不响。</li>
         </ul>
+        </div>
       </article>
       <article class="release" id="v1.4.4">
-        <h2><a href="#v1.4.4">1.4.4</a> <time datetime="2026-11-22">2026-11-22</time></h2>
+        <div class="release-side">
+          <h2><a href="#v1.4.4">1.4.4</a></h2>
+          <time datetime="2026-11-22">2026-11-22</time>
+          <a class="release-link" href="https://github.com/noowxela/joget-skin/releases/tag/v1.4.4">GitHub Release ↗</a>
+        </div>
+        <div class="release-body">
         <h3>新增</h3>
         <ul>
           <li>UI / 流程导出前会弹出选项：「包含敏感字段」默认关闭。勾选后，导出的 JSON 会带上密码、密钥等明文（旁边有警告：请妥善保管，不要发给不可信的人）。不勾选时仍按字段名清空。导入时只有文件里带了这些值才会写入。</li>
@@ -236,9 +325,15 @@
           <li>流程（Run Process 等引用）目前只在确认框里列出，不自动复制定义；需要的话请用流程复制。</li>
           <li>权限里的用户组 / 组织 / 部门 / 角色，以及本机没有的权限插件，只报告，不会在目标应用里创建。</li>
         </ul>
+        </div>
       </article>
       <article class="release" id="v1.4.3">
-        <h2><a href="#v1.4.3">1.4.3</a> <time datetime="2026-11-22">2026-11-22</time></h2>
+        <div class="release-side">
+          <h2><a href="#v1.4.3">1.4.3</a></h2>
+          <time datetime="2026-11-22">2026-11-22</time>
+          <a class="release-link" href="https://github.com/noowxela/joget-skin/releases/tag/v1.4.3">GitHub Release ↗</a>
+        </div>
+        <div class="release-body">
         <h3>新增</h3>
         <ul>
           <li>工具栏弹窗增加「检查更新」：对照 GitHub Pages 上的 <code>updates.json</code>，显示已是最新版或有新版本（并链到更新日志）。有新版本时可点「立即更新」。Firefox 目前不能由扩展自己触发安装（没有 <code>requestUpdateCheck</code>），会提示到 <code>about:addons</code> 检查，或等大约 24 小时自动更新。每天第一次打开弹窗时也会悄悄查一次，只有发现新版本才提示。从 about:debugging 临时加载的扩展不能自动更新。</li>
@@ -252,9 +347,15 @@
         <ul>
           <li><code>release.sh</code> 发布 GitHub Pages 前会先 fetch <code>origin/gh-pages</code>，并以远端分支为基准提交，避免本地 <code>gh-pages</code> 过期时 push 被拒绝（non-fast-forward）。</li>
         </ul>
+        </div>
       </article>
       <article class="release" id="v1.4.2">
-        <h2><a href="#v1.4.2">1.4.2</a> <time datetime="2026-11-22">2026-11-22</time></h2>
+        <div class="release-side">
+          <h2><a href="#v1.4.2">1.4.2</a></h2>
+          <time datetime="2026-11-22">2026-11-22</time>
+          <a class="release-link" href="https://github.com/noowxela/joget-skin/releases/tag/v1.4.2">GitHub Release ↗</a>
+        </div>
+        <div class="release-body">
         <h3>新增</h3>
         <ul>
           <li>Userview Builder（UI 构建器）可以导出当前 UI，并导入到当前 app 成为一个新的 Userview。</li>
@@ -271,10 +372,16 @@
         <ul>
           <li>Process Builder 在 Save 被「Design is invalid」拦住时，会列出具体是哪个流程、哪个节点、什么原因；导入确认框里也会预先列出。最常见的情况是新建 app 里残留的空流程。</li>
         </ul>
+        </div>
       </article>
       <article class="release" id="v1.4.1">
-        <h2><a href="#v1.4.1">1.4.1</a> <time datetime="2026-11-22">2026-11-22</time></h2>
-        <p>第一个可通过 Firefox 自动更新的版本。需要先手动安装这一版的签名 xpi；更早的安装不会自己升上来。代码提交于 2026-11-21，签名并发布于 2026-11-22。</p>
+        <div class="release-side">
+          <h2><a href="#v1.4.1">1.4.1</a></h2>
+          <time datetime="2026-11-22">2026-11-22</time>
+          <a class="release-link" href="https://github.com/noowxela/joget-skin/releases/tag/v1.4.1">GitHub Release ↗</a>
+        </div>
+        <div class="release-body">
+          <p>第一个可通过 Firefox 自动更新的版本。需要先手动安装这一版的签名 xpi；更早的安装不会自己升上来。代码提交于 2026-11-21，签名并发布于 2026-11-22。</p>
         <h3>新增</h3>
         <ul>
           <li>自托管自动更新：在 <code>manifest.json</code> 里加入 <code>update_url</code>，指向 <code>https://noowxela.github.io/joget-skin/updates.json</code>。装好签名包后，Firefox 大约每 24 小时检查一次；也可以在 <code>about:addons</code> 的齿轮菜单里点「检查更新」。</li>
@@ -285,9 +392,15 @@
         <ul>
           <li>从 <code>about:debugging</code> 临时加载源码文件夹仍然适合开发，但不会走自动更新，Firefox 重启后也要重新加载。</li>
         </ul>
+        </div>
       </article>
       <article class="release" id="v1.4.0">
-        <h2><a href="#v1.4.0">1.4.0</a> <time datetime="2026-11-21">2026-11-21</time></h2>
+        <div class="release-side">
+          <h2><a href="#v1.4.0">1.4.0</a></h2>
+          <time datetime="2026-11-21">2026-11-21</time>
+          <a class="release-link" href="https://github.com/noowxela/joget-skin/releases/tag/v1.4.0">GitHub Release ↗</a>
+        </div>
+        <div class="release-body">
         <h3>新增</h3>
         <ul>
           <li>Process Builder 可以导出当前流程，并导入到另一个 app。</li>
@@ -301,24 +414,42 @@
           <li>新流程 id 的后缀跟 Joget 自带的 Clone 一样，是 <code>_2</code>（例如 <code>process1_2</code>），导入结果与克隆一致。</li>
           <li>如果本地缺表单，Joget 会拒绝保存，需要先把表单复制过来。</li>
         </ul>
+        </div>
       </article>
       <article class="release" id="v1.3.10">
-        <h2><a href="#v1.3.10">1.3.10</a> <time datetime="2026-11-20">2026-11-20</time></h2>
+        <div class="release-side">
+          <h2><a href="#v1.3.10">1.3.10</a></h2>
+          <time datetime="2026-11-20">2026-11-20</time>
+          <a class="release-link" href="https://github.com/noowxela/joget-skin/releases/tag/v1.3.10">GitHub Release ↗</a>
+        </div>
+        <div class="release-body">
         <h3>改进</h3>
         <ul>
           <li><code>Ctrl+[</code> 同时收起或展开左侧面板和 Quick Nav。</li>
         </ul>
+        </div>
       </article>
       <article class="release" id="v1.3.9">
-        <h2><a href="#v1.3.9">1.3.9</a> <time datetime="2026-11-20">2026-11-20</time></h2>
+        <div class="release-side">
+          <h2><a href="#v1.3.9">1.3.9</a></h2>
+          <time datetime="2026-11-20">2026-11-20</time>
+          <a class="release-link" href="https://github.com/noowxela/joget-skin/releases/tag/v1.3.9">GitHub Release ↗</a>
+        </div>
+        <div class="release-body">
         <h3>改进</h3>
         <ul>
           <li>Quick Nav 默认完全隐藏，不再靠鼠标悬停打开；用右侧 20×64 的按钮切换，用法与左侧面板按钮类似。</li>
           <li>「显示其他 Builder」按钮在从 Builder 页面返回 App Composer 之后仍会出现。</li>
         </ul>
+        </div>
       </article>
       <article class="release" id="v1.3.8">
-        <h2><a href="#v1.3.8">1.3.8</a> <time datetime="2026-11-20">2026-11-20</time></h2>
+        <div class="release-side">
+          <h2><a href="#v1.3.8">1.3.8</a></h2>
+          <time datetime="2026-11-20">2026-11-20</time>
+          <a class="release-link" href="https://github.com/noowxela/joget-skin/releases/tag/v1.3.8">GitHub Release ↗</a>
+        </div>
+        <div class="release-body">
         <h3>新增</h3>
         <ul>
           <li>左侧面板的把手移到面板外侧。</li>
@@ -326,9 +457,15 @@
           <li><code>Ctrl+[</code> 可在快捷键面板里更改。</li>
           <li>工具栏和附加组件图标改为狐狸（与 1.3.8 同一天加入）。</li>
         </ul>
+        </div>
       </article>
       <article class="release" id="v1.3.7">
-        <h2><a href="#v1.3.7">1.3.7</a> <time datetime="2026-11-20">2026-11-20</time></h2>
+        <div class="release-side">
+          <h2><a href="#v1.3.7">1.3.7</a></h2>
+          <time datetime="2026-11-20">2026-11-20</time>
+          <a class="release-link" href="https://github.com/noowxela/joget-skin/releases/tag/v1.3.7">GitHub Release ↗</a>
+        </div>
+        <div class="release-body">
         <h3>新增</h3>
         <ul>
           <li>快捷键面板：工具栏在 Advanced Tools 后面显示按钮，可查看和修改快捷键。</li>
@@ -343,18 +480,30 @@
           <li>画布在左右面板之间居中。</li>
           <li>属性面板里，简单字段改为标签在左、输入在右；复杂字段仍上下排列。</li>
         </ul>
+        </div>
       </article>
       <article class="release" id="v1.3.6">
-        <h2><a href="#v1.3.6">1.3.6</a> <time datetime="2026-11-20">2026-11-20</time></h2>
+        <div class="release-side">
+          <h2><a href="#v1.3.6">1.3.6</a></h2>
+          <time datetime="2026-11-20">2026-11-20</time>
+          <a class="release-link" href="https://github.com/noowxela/joget-skin/releases/tag/v1.3.6">GitHub Release ↗</a>
+        </div>
+        <div class="release-body">
         <h3>改进</h3>
         <ul>
           <li>保存提示音改为在收到保存成功之后再播放，并在点击时预热音频，减少播不出来的情况。</li>
           <li>音效改为更柔和的三款（柔和叮咚 / 木琴 / 泡泡），可在弹窗里选择并点「试听」。</li>
           <li>增加 HTMLAudio 回退。</li>
         </ul>
+        </div>
       </article>
       <article class="release" id="v1.3.5">
-        <h2><a href="#v1.3.5">1.3.5</a> <time datetime="2026-11-19">2026-11-19</time></h2>
+        <div class="release-side">
+          <h2><a href="#v1.3.5">1.3.5</a></h2>
+          <time datetime="2026-11-19">2026-11-19</time>
+          <a class="release-link" href="https://github.com/noowxela/joget-skin/releases/tag/v1.3.5">GitHub Release ↗</a>
+        </div>
+        <div class="release-body">
         <h3>新增</h3>
         <ul>
           <li>保存成功时可播放提示音（弹窗里开关）。</li>
@@ -365,74 +514,123 @@
           <li>App Composer 同一时间只让一份 Joget Skin 生效，避免两个副本互相抢、界面闪动。</li>
           <li>分组折叠状态改为加载一次、在点击时保存。</li>
         </ul>
+        </div>
       </article>
       <article class="release" id="v1.3.4">
-        <h2><a href="#v1.3.4">1.3.4</a> <time datetime="2026-11-19">2026-11-19</time></h2>
+        <div class="release-side">
+          <h2><a href="#v1.3.4">1.3.4</a></h2>
+          <time datetime="2026-11-19">2026-11-19</time>
+          <a class="release-link" href="https://github.com/noowxela/joget-skin/releases/tag/v1.3.4">GitHub Release ↗</a>
+        </div>
+        <div class="release-body">
         <h3>修复</h3>
         <ul>
           <li>分组折叠状态更稳定：忽略扩展自己引起的 storage 回声、按 app 分别记忆，重绘时不再丢掉改动。</li>
         </ul>
+        </div>
       </article>
       <article class="release" id="v1.3.3">
-        <h2><a href="#v1.3.3">1.3.3</a> <time datetime="2026-11-19">2026-11-19</time></h2>
+        <div class="release-side">
+          <h2><a href="#v1.3.3">1.3.3</a></h2>
+          <time datetime="2026-11-19">2026-11-19</time>
+          <a class="release-link" href="https://github.com/noowxela/joget-skin/releases/tag/v1.3.3">GitHub Release ↗</a>
+        </div>
+        <div class="release-body">
         <h3>新增</h3>
         <ul>
           <li>Form Builder 的分组可以折叠或展开，并按 app 记住。</li>
           <li>开始支持用 <code>sign.sh</code> 向 AMO 申请 unlisted 签名。</li>
           <li>扩展 id 改为 <code>joget-skin@alexwoon</code>。</li>
         </ul>
+        </div>
       </article>
       <article class="release" id="v1.3.2">
-        <h2><a href="#v1.3.2">1.3.2</a> <time datetime="2026-11-19">2026-11-19</time></h2>
+        <div class="release-side">
+          <h2><a href="#v1.3.2">1.3.2</a></h2>
+          <time datetime="2026-11-19">2026-11-19</time>
+          <a class="release-link" href="https://github.com/noowxela/joget-skin/releases/tag/v1.3.2">GitHub Release ↗</a>
+        </div>
+        <div class="release-body">
         <h3>改进</h3>
         <ul>
           <li>App Composer 各列改为更紧凑的单行布局。</li>
           <li>鼠标悬停条目时显示 item id。</li>
         </ul>
+        </div>
       </article>
       <article class="release" id="v1.3.1">
-        <h2><a href="#v1.3.1">1.3.1</a> <time datetime="2026-11-19">2026-11-19</time></h2>
+        <div class="release-side">
+          <h2><a href="#v1.3.1">1.3.1</a></h2>
+          <time datetime="2026-11-19">2026-11-19</time>
+          <a class="release-link" href="https://github.com/noowxela/joget-skin/releases/tag/v1.3.1">GitHub Release ↗</a>
+        </div>
+        <div class="release-body">
         <h3>改进</h3>
         <ul>
           <li>Form Builder 分组标题下增加下划线。</li>
         </ul>
+        </div>
       </article>
       <article class="release" id="v1.3.0">
-        <h2><a href="#v1.3.0">1.3.0</a> <time datetime="2026-11-19">2026-11-19</time></h2>
+        <div class="release-side">
+          <h2><a href="#v1.3.0">1.3.0</a></h2>
+          <time datetime="2026-11-19">2026-11-19</time>
+          <a class="release-link" href="https://github.com/noowxela/joget-skin/releases/tag/v1.3.0">GitHub Release ↗</a>
+        </div>
+        <div class="release-body">
         <h3>新增</h3>
         <ul>
           <li>App Composer 新布局：突出表单、列表、UI、流程四个主要 Builder，其余可用按钮显示或隐藏。</li>
           <li>表单按数据表分组。</li>
           <li>弹窗增加主题选择：默认 / Indigo。</li>
         </ul>
+        </div>
       </article>
       <article class="release" id="v1.2.0">
-        <h2><a href="#v1.2.0">1.2.0</a> <time datetime="2026-11-19">2026-11-19</time></h2>
+        <div class="release-side">
+          <h2><a href="#v1.2.0">1.2.0</a></h2>
+          <time datetime="2026-11-19">2026-11-19</time>
+          <a class="release-link" href="https://github.com/noowxela/joget-skin/releases/tag/v1.2.0">GitHub Release ↗</a>
+        </div>
+        <div class="release-body">
         <h3>改进</h3>
         <ul>
           <li>去掉全面的视觉换肤；1.1 的视觉主题保留在 <code>themes/v1.1-indigo</code> 和 git 标签 <code>v1.1.0</code>。</li>
           <li>默认改为去杂项（declutter）调整。</li>
           <li>布局改动在这一版还只是占位，尚未落地。</li>
         </ul>
+        </div>
       </article>
       <article class="release" id="v1.1.0">
-        <h2><a href="#v1.1.0">1.1.0</a> <time datetime="2026-11-19">2026-11-19</time></h2>
+        <div class="release-side">
+          <h2><a href="#v1.1.0">1.1.0</a></h2>
+          <time datetime="2026-11-19">2026-11-19</time>
+          <a class="release-link" href="https://github.com/noowxela/joget-skin/releases/tag/v1.1.0">GitHub Release ↗</a>
+        </div>
+        <div class="release-body">
         <h3>改进</h3>
         <ul>
           <li>按 Joget DX 9.1.2.2 的真实选择器重写皮肤。</li>
           <li>最低 Firefox 版本改为 142。</li>
           <li>增加截图。</li>
         </ul>
+        </div>
       </article>
       <article class="release" id="v1.0.0">
-        <h2><a href="#v1.0.0">1.0.0</a> <time datetime="2026-11-05">2026-11-05</time></h2>
-        <p>最早的打包版本。日期来自归档文件 <code>joget-skin-v0.zip</code> 的修改时间（manifest 版本为 1.0.0）。git 仓库从 2026-11-19 的「v0 starter」开始，当时版本号已经是 1.0.0。</p>
+        <div class="release-side">
+          <h2><a href="#v1.0.0">1.0.0</a></h2>
+          <time datetime="2026-11-05">2026-11-05</time>
+          <a class="release-link" href="https://github.com/noowxela/joget-skin/releases/tag/v1.0.0">GitHub Release ↗</a>
+        </div>
+        <div class="release-body">
+          <p>最早的打包版本。日期来自归档文件 <code>joget-skin-v0.zip</code> 的修改时间（manifest 版本为 1.0.0）。git 仓库从 2026-11-19 的「v0 starter」开始，当时版本号已经是 1.0.0。</p>
         <h3>新增</h3>
         <ul>
           <li>可开关的 CSS 皮肤，作用于 Joget 控制台 / Builder 和 userview。</li>
           <li>工具栏弹窗可启用或关闭皮肤；关闭后立即去掉 <code>html.joget-skin</code>。</li>
           <li>当时的扩展 id 是 <code>joget-skin@local.dev</code>，最低 Firefox 版本是 109。</li>
         </ul>
+        </div>
       </article>
 
     <footer>
