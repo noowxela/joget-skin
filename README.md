@@ -43,3 +43,14 @@ npm run test:e2e -- <关键词>              # 针对本机 Joget 的功能测�
   - Docs cite our own code by function/symbol, never by line number. Line numbers are allowed only for Joget's own sources (`jw.war` 9.1.2), written with a directory, e.g. `builder/builder.js:1013`.
   - The Joget-specific parts of the docs (dependencies, fragile points, troubleshooting) are hard-won domain knowledge: keep them when editing, and re-verify them after a Joget upgrade.
 - **Never** commit or read `.env`, `.amo-upload-uuid` or `AGENTS.md`. Releases go through `release.sh` only (it needs a clean tree and a `CHANGELOG.md` entry for the version); don't push tags or `gh-pages` by hand.
+
+## Rules
+
+This repo keeps agent notes here instead of `AGENTS.md` (see "Never" above).
+
+| Rule | Enforced by |
+| --- | --- |
+| `manifest.json` and `package.json` versions match; the newest `CHANGELOG.md` entry is the manifest version; docs stay numbered, linked and free of own-file line numbers; CSS stays scoped under `html.joget-skin`. | `npm test` (`tests/repo-hygiene.test.mjs`, `tests/pages.test.mjs`) in `.github/workflows/ci.yml` |
+| The extension passes `web-ext lint`. | `npm run lint` in `.github/workflows/ci.yml` |
+| The Chrome build contains every file its manifest references, drops `browser_specific_settings` and `css_origin`, and has the same version. | `npm run build:chrome` + `node scripts/check-chrome-build.mjs` in `.github/workflows/ci.yml` |
+| Changes to content scripts or the toolbar menu are proven in real Firefox with evidence. | `.cursor/skills/verify-joget-skin/SKILL.md` |
