@@ -58,3 +58,8 @@ xpi 放在 GitHub Release 资产里，而不是 Pages 上，免得二进制包�
 2. 清单里最新那条的 `version`、`update_link`、`update_hash` 是否和 Release 上的 xpi 一致：`shasum -a 256 joget-skin-<ver>.xpi`，前面加上 `sha256:`。
 3. 已装版本 ≥ 1.4.1，并且是从签名 xpi 永久安装的（`about:support` 的扩展表里能看到）。
 4. Browser Console 里有没有哈希不符、下载失败或清单解析错误。刚换过 xpi 时，Firefox 可能用到缓存的旧文件，文档建议这时看看下载是否在 0ms 内结束。
+
+### 签名失败
+
+- **`JWT exp (expiration) is too long.`**：web-ext 10.10.0 仍先分别读取两次时间来设置 JWT 的 `iat` 和 `exp`，默认有效期正好是 AMO 允许的上限 300 秒。两次读取之间跨过整秒时，就会变成 301 秒，与电脑时钟是否准确无关。`sign.sh` 现在通过 `scripts/sign-webext.mjs` 调用本地安装的 web-ext，每次请求生成一个有效期 60 秒的 JWT，因此需要先运行 `npm ci`。
+- **已签名，但下载失败，或报 `This upload has already been submitted.`**：不要删除已有上传状态，直接重新运行 `./sign.sh`。脚本会先通过 AMO v5 API 查询 `manifest.json` 中的版本；如果已经签名，就校验并下载到 `web-ext-artifacts/amo-signed-<ver>.xpi`。web-ext 签名失败时也会再尝试一次。只有成功取得签名文件后才会删除 `.amo-upload-uuid`；仍在审核或恢复失败时会保留它。要发布修改过的内容，请先提升版本号。
