@@ -1,5 +1,7 @@
 # 7. 弹窗 popup — `popup.html` + `popup.js`
 
+完整设置页见 [23-settings.md](23-settings.md)；弹窗右上角的齿轮可打开它。
+
 ## Joget 相关行为和取舍
 - 「立即更新」若运行环境提供 `browser.runtime.requestUpdateCheck`（Chrome 有，**Firefox 到目前仍未实现**，见 Bug 1740508），就调用它：`update_available` 时提示将安装并在 `onUpdateAvailable` 后 `runtime.reload()`；`throttled` / `no_update` 会说明。Firefox 上改为提示到 `about:addons` 点「检查更新」，并可打开附加组件管理页（`tabs.create`，不需要额外权限）。
 - 不新增 `host_permissions`：GitHub Pages 对 `updates.json` 返回 `Access-Control-Allow-Origin: *`，弹窗里的 `fetch` 可以直接用。也不新增 `management` 权限；若碰巧能调用 `management.getSelf()` 且 `installType` 是 `development`，或 `requestUpdateCheck` 在清单已有新版本时返回 `no_update`，会提示临时从 about:debugging 加载的扩展不能自动更新。

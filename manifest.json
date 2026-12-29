@@ -39,6 +39,10 @@
       "48": "icons/fox-48.png"
     }
   },
+  "options_ui": {
+    "page": "settings.html",
+    "open_in_tab": true
+  },
   "content_scripts": [
     {
       "matches": [

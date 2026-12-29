@@ -58,6 +58,26 @@ test("web_accessible_resources matches are origin-only", () => {
     }
   }
 });
+test("ships the full-page settings and all its scripts and styles", () => {
+  assert.deepEqual(m.options_ui, { page: "settings.html", open_in_tab: true });
+  assert.equal(m.options_page, undefined);
+  const files = runtimeFiles(m);
+  assert.ok(files.includes(m.options_ui.page));
+  const html = fs.readFileSync(path.join(root, m.options_ui.page), "utf8");
+  for (const match of html.matchAll(/<(?:script|link|img)\b[^>]*\b(?:src|href)="([^"]+)"/g)) {
+    assert.ok(files.includes(match[1]), "settings asset missing from Chrome build: " + match[1]);
+  }
+  assert.deepEqual(m.permissions, src.permissions);
+});
+test("accepts a legacy options_page manifest", () => {
+  const legacy = JSON.parse(JSON.stringify(src));
+  delete legacy.options_ui;
+  legacy.options_page = "settings.html";
+  const converted = toChromeManifest(legacy);
+  assert.deepEqual(converted.options_ui, { page: "settings.html", open_in_tab: true });
+  assert.equal(converted.options_page, undefined);
+});
+
 test("all runtime files exist", () => {
   for (const f of runtimeFiles(m)) {
     assert.ok(fs.existsSync(path.join(root, f)), f);

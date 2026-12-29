@@ -26,7 +26,25 @@ let latestInfo = null; // { version, update_link }
 
 // always the installed version, never hard-coded
 const CURRENT_VERSION = browser.runtime.getManifest().version;
-document.getElementById("version").textContent = "v" + CURRENT_VERSION;
+const IS_SETTINGS = document.body.dataset.page === "settings";
+document.getElementById("version").textContent = (IS_SETTINGS ? "Version " : "v") + CURRENT_VERSION;
+
+const openSettingsBtn = document.getElementById("open-settings");
+if (openSettingsBtn) {
+  openSettingsBtn.addEventListener("click", () => {
+    browser.runtime.openOptionsPage().then(() => window.close(), (e) => {
+      openSettingsBtn.title = "无法打开设置：" + ((e && e.message) || String(e));
+      clearStatus();
+      addStatusText("无法打开设置：" + shortReason(e));
+    });
+  });
+}
+
+function notifyUpdate(state, info) {
+  if (IS_SETTINGS) {
+    document.dispatchEvent(new CustomEvent("jogetskin:update", { detail: { state, info } }));
+  }
+}
 
 function addonId() {
   try {
@@ -247,6 +265,9 @@ async function applyUpdate() {
 }
 
 async function checkForUpdate(silent) {
+  if (!silent || IS_SETTINGS) {
+    notifyUpdate("checking");
+  }
   if (!silent) {
     checkBtn.disabled = true;
     setHint("");
@@ -257,11 +278,16 @@ async function checkForUpdate(silent) {
     await browser.storage.local.set({ [CHECKED_AT_KEY]: Date.now() });
     if (cmpSemver(info.version, CURRENT_VERSION) > 0) {
       showNewer(info);
+      notifyUpdate("newer", info);
       await maybeDevHint();
-    } else if (!silent) {
-      showLatest();
+    } else {
+      notifyUpdate("latest");
+      if (!silent) {
+        showLatest();
+      }
     }
   } catch (e) {
+    notifyUpdate("error");
     if (!silent) {
       clearStatus(); addStatusText("检查失败：" + shortReason(e));
     }
@@ -289,7 +315,8 @@ browser.storage.local
     swBlockBox.checked = result[SWBLOCK_KEY] === true;
     syncDisabled();
     const last = Number(result[CHECKED_AT_KEY]) || 0;
-    if (Date.now() - last >= DAY_MS) {
+    // The full settings page checks immediately so its version row is accurate.
+    if (!IS_SETTINGS && Date.now() - last >= DAY_MS) {
       checkForUpdate(true);
     }
   });

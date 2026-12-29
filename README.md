@@ -16,6 +16,8 @@
 
 临时从源码文件夹加载（`about:debugging` → 「临时载入附加组件」）适合开发，**不会**自动更新，Firefox 重启后也要重新加载。
 
+完整设置页可通过工具栏弹窗右上角的齿轮，或浏览器扩展管理页中的选项打开，见 [docs/23-settings.md](docs/23-settings.md)。
+
 ## Chrome / Edge 版
 
 同一份源码可以生成 Chrome 版：`npm run build:chrome`，输出 `dist/chrome/` 和 `web-ext-artifacts/joget-skin-chrome-<ver>.zip`。在 `chrome://extensions` 打开「开发者模式」→「加载已解压的扩展程序」选解压后的文件夹。Chrome 版不会自动更新。详见 [docs/19-chrome.md](docs/19-chrome.md)。

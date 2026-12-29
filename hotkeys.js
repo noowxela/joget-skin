@@ -152,12 +152,24 @@
       return true;
     }
     combo = c;
-    if (store) store.set({ [HK_KEY]: c }).catch(() => {});
+    if (store) store.set({ [HK_KEY]: c }).catch(() => {
+      if (settingsListener) {
+        store.get(HK_KEY).then((r) => {
+          combo = r && r[HK_KEY] && r[HK_KEY].code ? r[HK_KEY] : HK_DEFAULT;
+          renderCustom("Could not save the shortcut.");
+        }).catch(() => renderCustom("Could not save the shortcut."));
+      }
+    });
     setRecording(false);
     return true;
   }
 
+  let settingsListener = null;
   function renderCustom(msg) {
+    if (settingsListener) {
+      settingsListener(msg || "");
+      return;
+    }
     if (!customRow) return;
     customRow.textContent = "";
     const tdk = el("td", "jskin-hk-keys");
@@ -197,6 +209,30 @@
     }
     customRow.append(tdk, tdl);
   }
+  // Reuse the catalogue and recording rules on the extension's own settings page,
+  // without installing the builder toolbar observers and polling there.
+  if (document.body && document.body.dataset.page === "settings") {
+    globalThis.JogetSkinHotkeys = {
+      groups: GROUPS,
+      keys: comboKeys,
+      state: () => ({ combo, recording, isDefault: sameCombo(combo, HK_DEFAULT) }),
+      isRecording: () => recording,
+      start: () => setRecording(true),
+      cancel: () => setRecording(false),
+      reset: () => {
+        combo = HK_DEFAULT;
+        if (store) store.set({ [HK_KEY]: HK_DEFAULT }).catch(() => renderCustom("Could not save the shortcut."));
+        renderCustom();
+      },
+      record: recordKey,
+      subscribe: (fn) => {
+        settingsListener = fn;
+        renderCustom();
+      }
+    };
+    return;
+  }
+
   let busy = false;
   let scheduled = false;
 
