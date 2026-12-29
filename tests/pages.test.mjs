@@ -179,8 +179,18 @@ test("GitHub Release link only for versions >= 1.4.1; older-versions links go to
   assert(compareVersions("1.4.10", "1.4.1") > 0, "1.4.10 > 1.4.1");
   assert(compareVersions("1.4.1", "1.4.1") === 0, "equal");
   assert(hasGithubRelease("1.4.1") && hasGithubRelease("1.4.7") && !hasGithubRelease("1.4.0") && !hasGithubRelease("1.3.10"), "hasGithubRelease");
-  const md = fs.readFileSync(path.join(ROOT, "CHANGELOG.md"), "utf8");
-  const html = renderIndex(parseChangelog(md), { latestVersion: "1.4.7" });
+  // Use fixed versions around the GitHub Release boundary, plus one more to include the older-versions note.
+  const fixture = "# 更新日志\n\n" + ["1.4.7", "1.4.6", "1.4.5", "1.4.4", "1.4.3", "1.4.2", "1.4.1", "1.4.0", "1.3.10", "1.3.9", "1.3.8"]
+    .map((v) => "## " + v + " — 2026-01-01\n\n### 新增\n- 测试\n").join("\n");
+  const html = renderIndex(parseChangelog(fixture), { latestVersion: "1.4.7" });
+  const currentMd = fs.readFileSync(path.join(ROOT, "CHANGELOG.md"), "utf8");
+  const currentDoc = parseChangelog(currentMd);
+  const currentHtml = renderIndex(currentDoc, { latestVersion: currentDoc.versions[0].version });
+  for (const entry of currentDoc.versions.slice(0, MAX_RELEASES)) {
+    const v = entry.version;
+    const linked = currentHtml.includes('href="https://github.com/noowxela/joget-skin/releases/tag/v' + v + '"');
+    assert(linked === (compareVersions(v, "1.4.1") >= 0), v + " current changelog release link");
+  }
   const side = (v) => {
     const m = html.match(new RegExp('<article class="release[^"]*" id="v' + v.replace(/\./g, "\\.") + '">([\\s\\S]*?)<div class="release-body">'));
     assert(m, "no entry for " + v);
