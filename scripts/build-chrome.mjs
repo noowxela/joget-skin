@@ -24,12 +24,20 @@ export const MIN_CHROME = "111";
 export const PAGE_HOOK = "savechime-page.js";
 
 // Files the extension needs at runtime, besides the ones manifest.json names directly.
-const EXTRA_FILES = ["popup.html", "popup.js", "compat.js", PAGE_HOOK];
+const EXTRA_FILES = ["popup.html", "popup.js", "compat.js", "i18n.js", "settings.html", "settings.js", "settings.css", PAGE_HOOK];
 
 export function toChromeManifest(src) {
   const m = JSON.parse(JSON.stringify(src));
   delete m.browser_specific_settings;
   m.minimum_chrome_version = MIN_CHROME;
+
+  // Chrome supports options_ui in both MV2 and MV3; keep the same full-tab settings page.
+  if (m.options_ui) {
+    delete m.options_page;
+  } else if (m.options_page) {
+    m.options_ui = { page: m.options_page, open_in_tab: true };
+    delete m.options_page;
+  }
 
   m.content_scripts = (m.content_scripts || []).map((cs) => {
     const out = { ...cs };
@@ -76,6 +84,11 @@ export function runtimeFiles(manifest) {
   }
   if (manifest.action && manifest.action.default_popup) {
     files.add(manifest.action.default_popup);
+  }
+  if (manifest.options_ui && manifest.options_ui.page) {
+    files.add(manifest.options_ui.page);
+  } else if (manifest.options_page) {
+    files.add(manifest.options_page);
   }
   for (const cs of manifest.content_scripts || []) {
     for (const f of [...(cs.js || []), ...(cs.css || [])]) {

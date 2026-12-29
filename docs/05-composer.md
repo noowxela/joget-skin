@@ -3,6 +3,7 @@
 页面：`/jw/web/console/app/{appId}/{version}/builders`。脚本 `composer.js`，样式在 `builder.css` 的 App Composer 一节。
 
 ## Joget 相关行为和取舍
+- 「显示其他 Builder」（jogetSkinComposerShowOthers）监听 browser.storage.onChanged，完整设置页修改后会立即生效。各 app 的折叠分组仍只在启动时读取。
 - **Form 按表名分组**（`group()`）：把 Form Builder 列表的 `<li.item>` 按 `.item-sublabel`（表名）分组，插入 `li.jskin-group-header`。只移动原节点，不复制，Joget 的点击和悬停事件保持有效。没有表名的放在最后（「（无表名）」）。
 - **单页跳转清理**（`leaveComposer()`，popstate + URL 轮询）：Joget 用 pushState 从 App Composer 进入 Builder 时页面不重载，所以每 500ms 检查一次 `location.pathname`，离开 `/builders` 就移除按钮、标题按钮和 `<html>` 上的 class，回来再加。
 

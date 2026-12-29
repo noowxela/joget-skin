@@ -24,6 +24,32 @@
         justify-content: space-between;
         gap: 12px;
       }
+      .top-actions {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      #open-settings {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 4px;
+        border: 0;
+        border-radius: 5px;
+        background: transparent;
+        color: inherit;
+      }
+      #open-settings:hover {
+        background: rgba(128, 128, 128, 0.18);
+      }
+      .language-row {
+        margin-top: 12px;
+        padding-top: 10px;
+        border-top: 1px solid rgba(128, 128, 128, 0.3);
+      }
+      html:not([data-i18n-ready]) body {
+        visibility: hidden;
+      }
       .version {
         color: #888;
         font-size: 11px;
@@ -138,47 +164,64 @@
   </head>
   <body>
     <div id="perm-box" class="perm-box" role="alert">
-      <div>还没有「自动在 Joget 页面启用」的权限，所以要先点一下这个按钮皮肤才会出现。</div>
-      <button type="button" id="perm-grant">一直允许（所有 Joget 网站）</button>
+      <div data-i18n="permission">还没有「自动在 Joget 页面启用」的权限，所以要先点一下这个按钮皮肤才会出现。</div>
+      <button type="button" id="perm-grant" data-i18n="permissionGrant">一直允许（所有 Joget 网站）</button>
     </div>
     <div class="top-row">
       <label>
         <input type="checkbox" id="toggle" />
-        <span>启用 Joget Skin</span>
+        <span data-i18n="enable">启用 Joget Skin</span>
       </label>
-      <span class="version" id="version"></span>
+      <div class="top-actions">
+        <span class="version" id="version"></span>
+        <button type="button" id="open-settings" title="全部设置" aria-label="全部设置" data-i18n-title="allSettings" data-i18n-aria-label="allSettings">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2.8 2.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6v.2h-4V21a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1L4.2 17l.1-.1a1.7 1.7 0 0 0 .3-1.9A1.7 1.7 0 0 0 3 14H2.8v-4H3a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9L4.2 7 7 4.2l.1.1a1.7 1.7 0 0 0 1.9.3A1.7 1.7 0 0 0 10 3v-.2h4V3a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1L19.8 7l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.6 1h.2v4H21a1.7 1.7 0 0 0-1.6 1Z" />
+          </svg>
+        </button>
+      </div>
     </div>
     <div class="update-row">
-      <button type="button" id="update-check">检查更新</button>
+      <button type="button" id="update-check" data-i18n="checkUpdates">检查更新</button>
       <div id="update-status" class="update-status" role="status" aria-live="polite"></div>
     </div>
     <p id="update-hint" class="update-hint"></p>
     <label class="row" for="theme">
-      <span>主题</span>
+      <span data-i18n="nav_theme">主题</span>
       <select id="theme">
-        <option value="default">原本 (Joget 默认)</option>
+        <option value="default" data-i18n="themeDefault">原本 (Joget 默认)</option>
         <option value="indigo">Indigo</option>
       </select>
     </label>
     <label class="check-row" id="chime-row">
       <input type="checkbox" id="chime" />
-      <span>保存成功提示音</span>
+      <span data-i18n="chime">保存成功提示音</span>
     </label>
     <div class="row sound-row">
-      <select id="sound" aria-label="提示音">
-        <option value="soft">柔和叮咚</option>
-        <option value="marimba">木琴</option>
-        <option value="bubble">泡泡</option>
+      <select id="sound" aria-label="提示音" data-i18n-aria-label="sound">
+        <option value="soft" data-i18n="soft">柔和叮咚</option>
+        <option value="marimba" data-i18n="marimba">木琴</option>
+        <option value="bubble" data-i18n="bubble">泡泡</option>
       </select>
-      <button type="button" id="preview">试听</button>
+      <button type="button" id="preview" data-i18n="preview">试听</button>
     </div>
     <label class="check-row" id="swblock-row">
       <input type="checkbox" id="swblock" />
-      <span>不让 Joget 注册 Service Worker（PWA 缓存）</span>
+      <span data-i18n="swblock">不让 Joget 注册 Service Worker（PWA 缓存）</span>
     </label>
-    <p class="hint">勾上后会注销本站已有的 Joget Service Worker、清掉它的缓存，刷新页面后生效；不受上面「启用」开关影响。离线功能和推送通知会失效。</p>
-    <p class="hint">关闭后隐藏项、App Composer 布局、主题和提示音全部还原成 Joget 原样，不用刷新页面。</p>
+    <p class="hint" data-i18n="swblockDesc">勾上后会注销本站已有的 Joget Service Worker、清掉它的缓存，刷新页面后生效；不受上面「启用」开关影响。离线功能和推送通知会失效。</p>
+    <p class="hint" data-i18n="enableDesc">关闭后隐藏项、App Composer 布局、主题和提示音全部还原成 Joget 原样，不用刷新页面。</p>
+    <label class="row language-row" for="popup-ui-lang">
+      <span data-i18n="language">语言</span>
+      <select id="popup-ui-lang" data-ui-lang>
+        <option value="system" data-i18n="langSystem">跟随系统</option>
+        <option value="en" lang="en">English</option>
+        <option value="zh-Hans" lang="zh-Hans">中文（简体）</option>
+      </select>
+    </label>
     <script src="compat.js"></script>
+    <script src="i18n.js"></script>
     <script src="chime-sound.js"></script>
     <script src="popup.js"></script>
   </body>

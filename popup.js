@@ -26,7 +26,31 @@ let latestInfo = null; // { version, update_link }
 
 // always the installed version, never hard-coded
 const CURRENT_VERSION = browser.runtime.getManifest().version;
-document.getElementById("version").textContent = "v" + CURRENT_VERSION;
+const IS_SETTINGS = document.body.dataset.page === "settings";
+const I18n = globalThis.JogetSkinI18n;
+const t = I18n.t;
+if (IS_SETTINGS) {
+  I18n.set(document.getElementById("version"), "version", { version: CURRENT_VERSION });
+} else {
+  document.getElementById("version").textContent = "v" + CURRENT_VERSION;
+}
+
+const openSettingsBtn = document.getElementById("open-settings");
+if (openSettingsBtn) {
+  openSettingsBtn.addEventListener("click", () => {
+    browser.runtime.openOptionsPage().then(() => window.close(), (e) => {
+      I18n.attr(openSettingsBtn, "title", "openSettingsFailed", { reason: (e && e.message) || String(e) });
+      clearStatus();
+      addStatusText("openSettingsFailed", { reason: shortReason(e) });
+    });
+  });
+}
+
+function notifyUpdate(state, info) {
+  if (IS_SETTINGS) {
+    document.dispatchEvent(new CustomEvent("jogetskin:update", { detail: { state, info } }));
+  }
+}
 
 function addonId() {
   try {
@@ -72,30 +96,42 @@ function highestUpdate(json, id) {
 }
 
 function shortReason(err) {
-  const msg = err && (err.message || String(err)) || "未知错误";
+  if (err && err.translation) {
+    return I18n.ref(err.translation);
+  }
+  const msg = err && (err.message || String(err)) || I18n.ref("unknownError");
+  if (typeof msg !== "string") {
+    return msg;
+  }
   if (/^HTTP \d+/.test(msg)) {
     return msg;
   }
   if (/Failed to fetch|NetworkError|Load failed|NS_ERROR|internet|network/i.test(msg)) {
-    return "网络错误";
+    return I18n.ref("networkError");
   }
   if (/JSON|Unexpected|SyntaxError|清单无效/i.test(msg)) {
-    return "清单无效";
+    return I18n.ref("invalidFeed");
   }
   return msg.length > 40 ? msg.slice(0, 40) + "…" : msg;
 }
 
-function setHint(text) {
-  hintEl.textContent = text || "";
-  hintEl.classList.toggle("show", !!text);
+function setHint(key) {
+  if (key) I18n.set(hintEl, key);
+  else {
+    I18n.unset(hintEl);
+    hintEl.textContent = "";
+  }
+  hintEl.classList.toggle("show", !!key);
 }
 
 function clearStatus() {
   statusEl.replaceChildren();
+  delete statusEl.dataset.state;
 }
 
-function addStatusText(text) {
-  statusEl.append(document.createTextNode(text));
+function addStatusText(key, values) {
+  statusEl.append(I18n.text(key, values));
+  statusEl.dataset.state = key;
 }
 
 function addActions(kids) {
@@ -114,15 +150,15 @@ function changelogLink() {
   a.href = CHANGELOG_URL;
   a.target = "_blank";
   a.rel = "noopener noreferrer";
-  a.textContent = "更新日志";
+  I18n.set(a, "changelog");
   return a;
 }
 
-function actionButton(id, label, fn) {
+function actionButton(id, key, fn) {
   const b = document.createElement("button");
   b.type = "button";
   b.id = id;
-  b.textContent = label;
+  I18n.set(b, key);
   b.addEventListener("click", fn);
   return b;
 }
@@ -152,29 +188,27 @@ async function fetchLatest() {
   }
   const best = highestUpdate(json, addonId());
   if (!best) {
-    throw new Error("清单里没有这个扩展");
+    throw Object.assign(new Error("清单里没有这个扩展"), { translation: "missingAddon" });
   }
   return best;
 }
 
 function showLatest() {
   latestInfo = null;
-  clearStatus(); addStatusText("已是最新版");
+  clearStatus(); addStatusText("latest");
 }
 
 function showNewer(info) {
   latestInfo = info;
   clearStatus();
-  addStatusText("有新版本 v" + info.version);
-  addActions([changelogLink(), actionButton("update-now", "立即更新", applyUpdate)]);
+  addStatusText("newer", { version: info.version });
+  addActions([changelogLink(), actionButton("update-now", "updateNow", applyUpdate)]);
 }
 
 async function maybeDevHint(force) {
   if (force || await isDevInstall()) {
     setHint(
-      IS_CHROME
-        ? "Chrome 版是「加载已解压的扩展程序」安装的，不会自动更新。"
-        : "从 about:debugging 临时加载的扩展不会自动更新，请安装签名 xpi。"
+      IS_CHROME ? "chromeDev" : "firefoxDev"
     );
     return true;
   }
@@ -187,10 +221,10 @@ async function applyUpdate() {
   if (IS_CHROME) {
     // Unpacked Chrome install: no update_url, requestUpdateCheck would only say no_update.
     clearStatus();
-    addStatusText("下载新的 Chrome 版 zip，解压覆盖原来的文件夹，再到 chrome://extensions 点「重新加载」。");
+    addStatusText("chromeUpdate");
     addActions([
-      actionButton("update-download", "打开下载页", () => browser.tabs.create({ url: RELEASES_URL })),
-      actionButton("update-extensions", "打开扩展管理页", () =>
+      actionButton("update-download", "openDownload", () => browser.tabs.create({ url: RELEASES_URL })),
+      actionButton("update-extensions", "openExtensions", () =>
         browser.tabs.create({ url: "chrome://extensions/?id=" + browser.runtime.id })
       ),
     ]);
@@ -208,7 +242,7 @@ async function applyUpdate() {
       const ver = (result && result.version) || (info && info.version);
       if (status === "update_available") {
         clearStatus();
-        addStatusText("有新版本 v" + ver + "，正在准备安装，完成后会重新加载扩展。");
+        addStatusText("updateInstalling", { version: ver });
         if (browser.runtime.onUpdateAvailable && browser.runtime.onUpdateAvailable.addListener) {
           browser.runtime.onUpdateAvailable.addListener(() => browser.runtime.reload());
         }
@@ -216,7 +250,7 @@ async function applyUpdate() {
       }
       if (status === "throttled") {
         clearStatus();
-        addStatusText("刚才已经检查过，请稍后再试。");
+        addStatusText("throttled");
         return;
       }
       if (status === "no_update") {
@@ -224,22 +258,22 @@ async function applyUpdate() {
         // a temporary / unpacked install that Firefox will not update.
         await maybeDevHint(true);
         clearStatus();
-        addStatusText("当前安装不会自动更新。请安装签名 xpi。");
+        addStatusText("noAutoUpdate");
         return;
       }
       clearStatus();
-      addStatusText("检查失败：" + (status || "未知状态"));
+      addStatusText("checkFailed", { reason: status || I18n.ref("unknownStatus") });
       return;
     } catch (e) {
-      clearStatus(); addStatusText("检查失败：" + shortReason(e));
+      clearStatus(); addStatusText("checkFailed", { reason: shortReason(e) });
       return;
     }
   }
   // Firefox does not implement requestUpdateCheck (Bug 1740508). Point the
   // user at about:addons, which is how a signed self-hosted install updates.
   clearStatus();
-  addStatusText("请到 about:addons 的齿轮菜单点「检查更新」，或等大约 24 小时自动更新。");
-  addActions([actionButton("update-addons", "打开附加组件管理页", () => {
+  addStatusText("firefoxUpdate");
+  addActions([actionButton("update-addons", "openAddons", () => {
     if (browser.tabs && typeof browser.tabs.create === "function") {
       browser.tabs.create({ url: "about:addons" });
     }
@@ -247,23 +281,31 @@ async function applyUpdate() {
 }
 
 async function checkForUpdate(silent) {
+  if (!silent || IS_SETTINGS) {
+    notifyUpdate("checking");
+  }
   if (!silent) {
     checkBtn.disabled = true;
     setHint("");
-    clearStatus(); addStatusText("检查中…");
+    clearStatus(); addStatusText("checking");
   }
   try {
     const info = await fetchLatest();
     await browser.storage.local.set({ [CHECKED_AT_KEY]: Date.now() });
     if (cmpSemver(info.version, CURRENT_VERSION) > 0) {
       showNewer(info);
+      notifyUpdate("newer", info);
       await maybeDevHint();
-    } else if (!silent) {
-      showLatest();
+    } else {
+      notifyUpdate("latest");
+      if (!silent) {
+        showLatest();
+      }
     }
   } catch (e) {
+    notifyUpdate("error");
     if (!silent) {
-      clearStatus(); addStatusText("检查失败：" + shortReason(e));
+      clearStatus(); addStatusText("checkFailed", { reason: shortReason(e) });
     }
   } finally {
     if (!silent) {
@@ -289,7 +331,8 @@ browser.storage.local
     swBlockBox.checked = result[SWBLOCK_KEY] === true;
     syncDisabled();
     const last = Number(result[CHECKED_AT_KEY]) || 0;
-    if (Date.now() - last >= DAY_MS) {
+    // The full settings page checks immediately so its version row is accurate.
+    if (!IS_SETTINGS && Date.now() - last >= DAY_MS) {
       checkForUpdate(true);
     }
   });
@@ -335,6 +378,13 @@ swBlockBox.addEventListener("change", () => {
 
 previewBtn.addEventListener("click", preview);
 checkBtn.addEventListener("click", () => checkForUpdate(false));
+
+document.addEventListener("jogetskin:language-error", (e) => {
+  if (!IS_SETTINGS) {
+    clearStatus();
+    addStatusText("saveError", { reason: (e.detail && e.detail.message) || String(e.detail) });
+  }
+});
 
 /* ---------- host permission (Firefox MV3 may leave it off) ----------
  * Without it the content scripts are not injected when a Joget page opens; clicking the

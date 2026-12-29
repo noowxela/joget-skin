@@ -612,8 +612,23 @@
     }
   }, true);
 
+  let showOthersChanged = false;
+  browser.storage.onChanged.addListener((changes, area) => {
+    if (area !== "local" || !changes[SHOW_KEY] || stoodDown) return;
+    showOthersChanged = true;
+    const value = changes[SHOW_KEY].newValue === true;
+    if (value === showOthers) return;
+    showOthers = value;
+    if (!onComposer()) return;
+    applyHideClass();
+    if (document.getElementById(BTN_GROUP_ID)) {
+      updateButtonLabel(document.getElementById(BTN_GROUP_ID).querySelector("button"));
+    }
+    relayout();
+  });
+
   browser.storage.local.get([SHOW_KEY, COLLAPSE_KEY, LEGACY_COLLAPSE_KEY]).then((r) => {
-    showOthers = r[SHOW_KEY] === true;
+    if (!showOthersChanged) showOthers = r[SHOW_KEY] === true;
     if (!collapseTouched) {
       // the user may already have clicked before this read finished; never overwrite that
       const rec = r[COLLAPSE_KEY];
