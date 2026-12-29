@@ -24,7 +24,7 @@ export const MIN_CHROME = "111";
 export const PAGE_HOOK = "savechime-page.js";
 
 // Files the extension needs at runtime, besides the ones manifest.json names directly.
-const EXTRA_FILES = ["popup.html", "popup.js", "compat.js", "settings.html", "settings.js", "settings.css", PAGE_HOOK];
+const EXTRA_FILES = ["popup.html", "popup.js", "compat.js", "i18n.js", "settings.html", "settings.js", "settings.css", PAGE_HOOK];
 
 export function toChromeManifest(src) {
   const m = JSON.parse(JSON.stringify(src));
