@@ -289,5 +289,7 @@
     if (current) document.title = t("title_" + current.id.slice("section-".length)) + " — Joget Skin";
   });
   showSection(new URLSearchParams(location.search).get("section"), false);
-  checkForUpdate(true);
+  if (!IS_CWS) {
+    checkForUpdate(true); // Chrome Web Store installs are updated by Chrome (IS_CWS in popup.js)
+  }
 })();

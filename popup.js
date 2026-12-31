@@ -10,6 +10,9 @@ const ADDON_ID_FALLBACK = "joget-skin@alexwoon";
 const RELEASES_URL = "https://github.com/noowxela/joget-skin/releases/latest";
 const DAY_MS = 24 * 60 * 60 * 1000;
 const IS_CHROME = globalThis.JogetSkinIsChrome === true; // set by compat.js
+// Installed from the Chrome Web Store: Chrome adds update_url (clients2.google.com) to the manifest
+// and updates the extension itself, so the popup's own update check is hidden. See docs/19-chrome.md.
+const IS_CWS = IS_CHROME && /^https:\/\/clients2\.google\.com\//.test(browser.runtime.getManifest().update_url || "");
 
 const checkbox = document.getElementById("toggle");
 const themeSelect = document.getElementById("theme");
@@ -333,7 +336,9 @@ browser.storage.local
     const last = Number(result[CHECKED_AT_KEY]) || 0;
     // The full settings page checks immediately so its version row is accurate.
     if (!IS_SETTINGS && Date.now() - last >= DAY_MS) {
-      checkForUpdate(true);
+      if (!IS_CWS) {
+        checkForUpdate(true);
+      }
     }
   });
 
@@ -378,6 +383,16 @@ swBlockBox.addEventListener("change", () => {
 
 previewBtn.addEventListener("click", preview);
 checkBtn.addEventListener("click", () => checkForUpdate(false));
+if (IS_CWS) {
+  // style, not the hidden attribute: .update-row / .update-hint set their own display.
+  // Popup: the .update-row; settings page: the "Updates" .setting-row and the version status line.
+  checkBtn.closest(".update-row, .setting-row").style.display = "none";
+  hintEl.style.display = "none";
+  const versionStatus = document.getElementById("version-status");
+  if (versionStatus) {
+    versionStatus.style.display = "none";
+  }
+}
 
 document.addEventListener("jogetskin:language-error", (e) => {
   if (!IS_SETTINGS) {

@@ -53,3 +53,29 @@ node tests/chrome-build.test.mjs
 
 - `chrome://extensions` → 本扩展卡片上的「错误」按钮：manifest 警告、内容脚本报错都在这里。
 - 页面 DevTools → Console，过滤 `joget-skin`；提示音没响时看有没有 `no wrappedJSObject — using page hook event` 和 `success via save response`。`<html data-jskin-save-hook="page">` 表示 MAIN world 钩子已挂上。
+
+## 上架 Chrome Web Store
+
+解压安装（上面的做法）Chrome 不会自动更新，自托管的 `.crx` 在 Windows / Mac 上也装不了（企业策略管理的电脑除外）。要让 Chrome 版自动更新，就要上架 Chrome Web Store，设成 **Unlisted**（不公开列出，拿到链接的人才能装）。复制粘贴用的文字、权限理由和隐私声明都在 [`store/listing.md`](../store/listing.md)。
+
+1. 用 Google 账号打开 <https://chrome.google.com/webstore/devconsole>，同意协议、付一次性注册费。建议用专门的邮箱：注册后不能改。
+2. `npm run build:chrome`，「New item」上传 `web-ext-artifacts/joget-skin-chrome-<ver>.zip`。
+3. 按 `store/listing.md` 填 Store listing、Privacy practices、Distribution（Visibility 选 Unlisted），提交审核（一般一两天）。
+4. 通过后把商店链接发给同事；他们装商店版之前，先在 `chrome://extensions` 删掉解压安装的那份，免得两份同时跑（App Composer 会让位，见 [05](05-composer.md)）。
+5. 以后发新版：`release.sh` 发完 Firefox 版后，再 `npm run build:chrome`，在后台该扩展的「Package」上传新 zip、提交。`manifest.json` 的版本号必须比商店里的大。
+
+**商店版和解压版的区别**：Chrome 给商店安装的扩展加上 `update_url`（`https://clients2.google.com/…`），`popup.js` 用它判断 `IS_CWS`，隐藏弹窗和设置页里的「检查更新」（Chrome 自己更新，不再提示去下载 zip）。解压安装没有 `update_url`，保持原来的行为。
+
+**商店限制**：`description` 最多 132 个字符、`name` 最多 75 个，`tests/chrome-build.test.mjs` 会检查。名字和描述里写明「非官方」：用别人的商标（Joget）容易被当成冒充，`store/listing.md` 的描述里已经写了与 Joget Inc. 无关。
+
+### 截图
+
+至少 1 张、最多 5 张，**1280×800**，要在真的 Joget 上截（商店要求截图反映实际功能，不能用做出来的图）。建议：
+1. App Composer（皮肤开着，左侧面板收起）
+2. Form Builder（Indigo 主题，属性面板「全部收起」）
+3. Process Builder（泳道 ↕ 把手和「Joget Skin ▾」菜单）
+4. UI 导出 / 导入对话框
+5. 工具栏弹窗
+
+截法：Chrome 按 F12 → 切换设备工具栏（Ctrl+Shift+M）→ 尺寸选 Responsive、填 1280 × 800 → ⋮ 菜单 →「Capture screenshot」。截图前把客户名、真实数据等敏感内容换掉或换一个测试 app。
+
