@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "Joget Skin (builder + userview)",
+  "name": "Skin for Joget DX",
   "version": "1.4.9",
   "description": "Unofficial tweaks for Joget DX 9 builders and userviews: cleaner layout, Indigo theme, save chime, process and UI copy.",
   "icons": {
@@ -31,7 +31,7 @@
     "*://*/jw/web/embed/userview/*"
   ],
   "action": {
-    "default_title": "Joget Skin",
+    "default_title": "Skin for Joget DX",
     "default_popup": "popup.html",
     "default_icon": {
       "16": "icons/fox-16.png",

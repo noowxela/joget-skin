@@ -4,7 +4,7 @@
 
 ## Store listing（商店信息）
 
-**Name / 名称**（来自 manifest，不能在后台改）：`Joget Skin (builder + userview)`
+**Name / 名称**（来自 manifest，不能在后台改）：`Skin for Joget DX`
 
 **Summary / 简介**（来自 manifest `description`，≤ 132 字符）：
 Unofficial tweaks for Joget DX 9 builders and userviews: cleaner layout, Indigo theme, save chime, process and UI copy.
@@ -16,7 +16,7 @@ Unofficial tweaks for Joget DX 9 builders and userviews: cleaner layout, Indigo 
 **Description（English）**
 
 ```
-Joget Skin is an unofficial helper for people who build apps on Joget DX 9. It only runs on Joget's builder pages (/jw/web/console/...) and userview pages (/jw/web/userview/...) and does nothing on other websites.
+Skin for Joget DX is an unofficial helper for people who build apps on Joget DX 9. It only runs on Joget's builder pages (/jw/web/console/...) and userview pages (/jw/web/userview/...) and does nothing on other websites.
 
 What it does
 • Cleaner builders: tidies the App Composer and the Form, List, UI and Process builders. The left panel and Quick Nav fold away (Ctrl+[ by default), the canvas stays centred, and property panels get "collapse all / expand all".
@@ -25,19 +25,19 @@ What it does
 • Process copy: export one process from the Process Builder and import it into another app.
 • UI copy: export a whole UI (userview) with the forms, lists, theme, resources, environment variables and i18n it needs, and import it into another app. Passwords and keys are left out unless you tick the option to include them.
 • Drag to reorder participant swim lanes in the Process Builder.
-• Less noise: Canvas Controls and the missing-plugin / update-plugin alerts are hidden by default and can be shown again from the "Joget Skin ▾" menu.
+• Less noise: Canvas Controls and the missing-plugin / update-plugin alerts are hidden by default and can be shown again from the "Skin ▾" menu.
 • Optional: stop Joget's PWA service workers in this browser and clear their cache, which can grow without limit and slow pages down.
 
 Everything can be switched off from the toolbar popup, and the whole page returns to Joget's original look. The extension collects no data and sends nothing anywhere: settings stay in your browser, and export/import talks only to the Joget server you are already signed in to.
 
-Joget Skin is a personal project and is not affiliated with or endorsed by Joget Inc. "Joget" is a trademark of its owner.
+Skin for Joget DX is a free, open-source (MIT) personal project and is not affiliated with or endorsed by Joget Inc. "Joget" is a trademark of its owner.
 Source code: https://github.com/noowxela/joget-skin
 ```
 
 **Description（简体中文）**
 
 ```
-Joget Skin 是给 Joget DX 9 开发者用的非官方辅助扩展。只在 Joget 的 Builder 页面（/jw/web/console/...）和 userview 页面（/jw/web/userview/...）运行，其他网站上什么也不做。
+Skin for Joget DX 是给 Joget DX 9 开发者用的非官方辅助扩展。只在 Joget 的 Builder 页面（/jw/web/console/...）和 userview 页面（/jw/web/userview/...）运行，其他网站上什么也不做。
 
 功能
 • 整理 Builder：App Composer 和 Form / List / UI / Process Builder 更清爽；左侧面板和 Quick Nav 可收起（默认 Ctrl+[），画布居中，属性面板可「全部收起 / 全部展开」。
@@ -46,12 +46,12 @@ Joget Skin 是给 Joget DX 9 开发者用的非官方辅助扩展。只在 Joget
 • 单流程复制：从 Process Builder 导出一个流程，导入到另一个 app。
 • UI 复制：导出整个 UI（userview）以及它用到的表单、列表、主题、资源、环境变量和 i18n，再导入到另一个 app。密码和密钥默认不导出。
 • Process Builder 里拖动调整参与者泳道顺序。
-• 减少干扰：Canvas Controls 和缺少插件 / 需要更新插件的提示默认隐藏，可在「Joget Skin ▾」菜单里重新显示。
+• 减少干扰：Canvas Controls 和缺少插件 / 需要更新插件的提示默认隐藏，可在「Skin ▾」菜单里重新显示。
 • 可选：在这个浏览器里停用 Joget 的 PWA Service Worker 并清掉它的缓存（这个缓存没有上限，用久了会让页面变卡）。
 
 所有功能都可以在工具栏弹窗里关掉，页面会恢复 Joget 原样。扩展不收集任何数据，也不向任何地方发送数据：设置只存在你的浏览器里，导出 / 导入只和你已经登录的 Joget 服务器通信。
 
-Joget Skin 是个人项目，与 Joget Inc. 没有关联，也未获其认可。「Joget」是其所有者的商标。
+Skin for Joget DX 是免费开源（MIT）的个人项目，与 Joget Inc. 没有关联，也未获其认可。「Joget」是其所有者的商标。
 源代码：https://github.com/noowxela/joget-skin
 ```
 
@@ -97,5 +97,5 @@ Joget is self-hosted, so each company runs it on its own domain; the extension c
 ## Test instructions（给审核员，可选）
 
 ```
-The extension only activates on a Joget DX 9 server (self-hosted). A local Joget DX 9 can be started from Joget's official Docker image (see joget.org); it usually runs at http://localhost:8080/jw. Sign in as admin, open an app in App Composer and any builder: the left panel can be folded with Ctrl+[, and the "Joget Skin ▾" menu appears in the builder toolbar. Toggle the skin from the toolbar popup.
+The extension only activates on a Joget DX 9 server (self-hosted). A local Joget DX 9 can be started from Joget's official Docker image (see joget.org); it usually runs at http://localhost:8080/jw. Sign in as admin, open an app in App Composer and any builder: the left panel can be folded with Ctrl+[, and the "Skin ▾" menu appears in the builder toolbar. Toggle the skin from the toolbar popup.
 ```

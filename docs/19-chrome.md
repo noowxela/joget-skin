@@ -66,14 +66,14 @@ node tests/chrome-build.test.mjs
 
 **商店版和解压版的区别**：Chrome 给商店安装的扩展加上 `update_url`（`https://clients2.google.com/…`），`popup.js` 用它判断 `IS_CWS`，隐藏弹窗和设置页里的「检查更新」（Chrome 自己更新，不再提示去下载 zip）。解压安装没有 `update_url`，保持原来的行为。
 
-**商店限制**：`description` 最多 132 个字符、`name` 最多 75 个，`tests/chrome-build.test.mjs` 会检查。名字和描述里写明「非官方」：用别人的商标（Joget）容易被当成冒充，`store/listing.md` 的描述里已经写了与 Joget Inc. 无关。
+**商店限制**：`description` 最多 132 个字符、`name` 最多 75 个，`tests/chrome-build.test.mjs` 会检查。扩展名用「Skin for Joget DX」（1.4.9 起，原名 Joget Skin）：「… for Joget」是说明给哪个产品用，不像官方出品，比较不会被当成冒充。描述里也写明非官方、与 Joget Inc. 无关；不要用 Joget 的 logo。
 
 ### 截图
 
 至少 1 张、最多 5 张，**1280×800**，要在真的 Joget 上截（商店要求截图反映实际功能，不能用做出来的图）。建议：
 1. App Composer（皮肤开着，左侧面板收起）
 2. Form Builder（Indigo 主题，属性面板「全部收起」）
-3. Process Builder（泳道 ↕ 把手和「Joget Skin ▾」菜单）
+3. Process Builder（泳道 ↕ 把手和「Skin ▾」菜单）
 4. UI 导出 / 导入对话框
 5. 工具栏弹窗
 

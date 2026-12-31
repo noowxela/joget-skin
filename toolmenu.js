@@ -185,12 +185,12 @@
       btn.id = BTN_ID;
       btn.type = "button";
       // no title: Joget would turn it into a tooltip under the pointer, on top of the menu that opens on hover
-      btn.setAttribute("aria-label", "Joget Skin");
+      btn.setAttribute("aria-label", "Skin for Joget DX");
       btn.setAttribute("aria-haspopup", "menu");
       btn.setAttribute("aria-expanded", "false");
       const icon = document.createElement("i");
       icon.className = "las la-wrench";
-      btn.append(icon, el("span", "jskin-tool-btn-text", "Joget Skin"), el("span", "jskin-tool-caret", "▾"));
+      btn.append(icon, el("span", "jskin-tool-btn-text", "Skin"), el("span", "jskin-tool-caret", "▾"));
       btn.addEventListener("click", (e) => {
         e.preventDefault();
         e.stopPropagation();

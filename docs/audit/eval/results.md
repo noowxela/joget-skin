@@ -4,7 +4,7 @@
 - **Date:** 2026-12-12 (Asia/Kuala_Lumpur)
 - **Pre-registration:** `prereg.md`, committed in 7c46716 before the first run
 - **Raw data:** `results/t1/<condition>-<label>-<run id>/` (meta, transcript audit, grade, blinded judge, judged diff), `results/t1-scorecard.json`
-- **Task:** hide / show the `.alert.builder-notice` banner from the "Joget Skin ▾" menu, persisted in `localStorage.jogetSkinNotice`
+- **Task:** hide / show the `.alert.builder-notice` banner from the "Skin ▾" menu, persisted in `localStorage.jogetSkinNotice`
 - **Executor:** Claude Code 2.1.331, resolved model `claude-sonnet-5-5`. **Judge:** `cursor-agent --mode ask`, model `auto`, diff only.
 
 ## Scorecard

@@ -47,7 +47,7 @@
       ],
     },
     {
-      title: "Joget Skin 扩展加的（可修改）",
+      title: "Skin for Joget DX 加的（可修改）",
       custom: true,
       items: [],
     },

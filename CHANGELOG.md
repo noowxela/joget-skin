@@ -9,6 +9,8 @@ Joget Skin 的用户可见变更，按版本从新到旧排列。日期为马来
 ### 改进
 - Chrome 版可以上架 Chrome Web Store：从商店安装时，弹窗和设置页不再显示「检查更新」，由 Chrome 自动更新。解压安装的版本不变。上架步骤见 docs/19-chrome.md。
 - 扩展简介改短到 132 个字符以内（Chrome Web Store 的上限），并注明是非官方扩展。
+- 扩展改名为 **Skin for Joget DX**（原名 Joget Skin），说明这是给 Joget 用的非官方工具；Builder 工具栏的菜单按钮改叫「Skin ▾」。已装的扩展会直接更新，设置不受影响。
+- 加上 MIT 许可证。
 
 ## 1.4.8 — 2026-12-30
 
