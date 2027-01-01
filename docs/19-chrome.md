@@ -64,7 +64,7 @@ node tests/chrome-build.test.mjs
 4. 通过后把商店链接发给同事；他们装商店版之前，先在 `chrome://extensions` 删掉解压安装的那份，免得两份同时跑（App Composer 会让位，见 [05](05-composer.md)）。
 5. 以后发新版：`release.sh` 发完 Firefox 版后，再 `npm run build:chrome`，在后台该扩展的「Package」上传新 zip、提交。`manifest.json` 的版本号必须比商店里的大。
 
-**商店版和解压版的区别**：Chrome 给商店安装的扩展加上 `update_url`（`https://clients2.google.com/…`），`popup.js` 用它判断 `IS_CWS`，隐藏弹窗和设置页里的「检查更新」（Chrome 自己更新，不再提示去下载 zip）。解压安装没有 `update_url`，保持原来的行为。
+**商店版 / 策略版和解压版的区别**：商店安装时 Chrome 会加上 `update_url`（`https://clients2.google.com/…`），策略安装的 `.crx` 自带我们的 `update_url`（`chrome-updates.xml`）。`popup.js` 看到 manifest 里有 `update_url` 就把 `CHROME_UPDATES_ITSELF` 设为 true，隐藏弹窗和设置页里的「检查更新」（Chrome 自己更新，不再提示去下载 zip）。解压安装没有 `update_url`，保持原来的行为。
 
 **商店限制**：`description` 最多 132 个字符、`name` 最多 75 个，`tests/chrome-build.test.mjs` 会检查。扩展名用「Skin for Joget DX」（1.4.9 起，原名 Joget Skin）：「… for Joget」是说明给哪个产品用，不像官方出品，比较不会被当成冒充。描述里也写明非官方、与 Joget Inc. 无关；不要用 Joget 的 logo。
 
@@ -78,4 +78,35 @@ node tests/chrome-build.test.mjs
 5. 工具栏弹窗
 
 截法：Chrome 按 F12 → 切换设备工具栏（Ctrl+Shift+M）→ 尺寸选 Responsive、填 1280 × 800 → ⋮ 菜单 →「Capture screenshot」。截图前把客户名、真实数据等敏感内容换掉或换一个测试 app。
+
+## 公司电脑：用策略安装自托管版（不上架商店）
+
+不想上架 Chrome Web Store、电脑又由公司 IT 管理时，可以自己托管：`release.sh` 把签名的 `.crx` 放到 GitHub Releases，把 `chrome-updates.xml` 放到 GitHub Pages；IT 用 `ExtensionInstallForcelist` 策略指向它，Chrome / Edge 就会安装并自动更新。
+
+**限制**：Windows 和 Mac 上，Chrome 只对**受管理的电脑**接受商店以外的扩展（加入公司域、用 MDM 管理，或登记到 Chrome Enterprise Core / Google Admin）。个人电脑就算改了注册表，扩展也会被停用。这种情况用解压安装，或者上架商店。
+
+### 你这边（只做一次）
+1. 生成签名私钥：`node scripts/build-crx.mjs --gen-key`。默认写到 `~/.config/joget-skin/chrome-crx-key.pem`（在仓库外，`sign.sh` 打包仓库时不会带上）。也可以用 `CHROME_CRX_KEY` 指定别的位置。
+2. **备份这个文件**（比如存进密码管理器）。扩展 ID 是从私钥算出来的：私钥丢了，已经装好的电脑就永远收不到更新，只能换新 ID 重新部署。私钥泄露的话，别人可以冒充你发更新。
+3. `node scripts/build-crx.mjs --print-id` 看扩展 ID，把下面的策略值发给 IT。
+4. 以后照常 `./release.sh`：有私钥就会多打 `joget-skin-chrome-<ver>.crx`、上传到 Release，然后发布 `chrome-updates.xml`。没有私钥时只会给出警告并跳过。
+
+策略值（`<ID>` 换成第 3 步的扩展 ID）：
+
+```
+<ID>;https://noowxela.github.io/joget-skin/chrome-updates.xml
+```
+
+### IT 那边
+- **Google Admin（Chrome Enterprise Core）**：设备 → Chrome → 应用和扩展程序 → 用户和浏览器 → 右下角 ＋ →「通过自定义网址添加」：扩展 ID 填 `<ID>`，网址填 `https://noowxela.github.io/joget-skin/chrome-updates.xml`，安装策略选「强制安装」。
+- **Windows 组策略 / 注册表**（Chrome）：`HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Google\Chrome\ExtensionInstallForcelist`，新建字符串值，名称 `1`，数据是上面的策略值。
+- **Edge**：同样的值写到 `HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Edge\ExtensionInstallForcelist`。
+- **Mac**：用 MDM 下发配置描述文件，`com.google.Chrome` 的 `ExtensionInstallForcelist` 数组里放同样的值。
+
+装好后在 `chrome://policy` 能看到这条策略；`chrome://extensions` 里扩展会标明「由贵组织安装」，用户不能移除。Chrome 一般几个小时内会检查一次更新；想马上更新，可以在 `chrome://extensions` 打开开发者模式后点「更新」。
+
+### 注意
+- 策略版的扩展 ID 和解压版不同，所以在扩展里存的设置（皮肤开关、主题、提示音、快捷键）要重新设；存在 Joget 网站 localStorage 里的选择（Canvas Controls、插件提示）不受影响。装好策略版后，记得在 `chrome://extensions` 删掉解压安装的那份，免得两份同时运行（见 [05](05-composer.md)）。
+- 签名格式是 CRX3，由 `scripts/build-crx.mjs` 用 Node 自带的 crypto 生成，`tests/crx.test.mjs` 会检查格式和签名。和 Chrome 自带的 `--pack-extension` 用同一把私钥打出来的包比对过：头部结构、公钥、扩展 ID 都一样，签名都有效。
+- 不要把 `chrome-updates.xml` 和 `.crx` 分开发布：Chrome 看到新版本号就会去下载 `.crx`，所以 `release.sh` 先上传 Release 再推送 Pages。
 
