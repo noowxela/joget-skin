@@ -1,6 +1,6 @@
 {
   "name": "joget-skin",
-  "version": "1.4.8",
+  "version": "1.4.9",
   "private": true,
   "engines": {
     "node": ">=24"
@@ -24,5 +24,6 @@
     "parse5": "^8.1.1",
     "parse5-htmlparser2-tree-adapter": "^8.0.2",
     "parse5-parser-stream": "^8.1.1"
-  }
+  },
+  "license": "MIT"
 }

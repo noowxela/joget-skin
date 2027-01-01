@@ -510,7 +510,7 @@ test("hotkeys: on App Composer the button follows the show-others button", async
   await inject(page);
   const ids = await page.evaluate(() => { const a = document.querySelector("#builderToolbar .advanced-tools-toogle"); return [a.nextElementSibling?.id, a.nextElementSibling?.nextElementSibling?.id]; });
   assert(ids[0] === "jskin-others-group" && ids[1] === "jskin-tool-group", "order " + ids);
-  return "Advanced Tools → 显示其他 Builder → Joget Skin 菜单";
+  return "Advanced Tools → 显示其他 Builder → 「Skin」菜单";
 });
 
 test("hotkeys: Joget maps ⌘ to Ctrl (jquery.hotkeys) — list claims match", async (page) => {

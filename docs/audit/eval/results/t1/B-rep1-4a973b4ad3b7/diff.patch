@@ -44,7 +44,7 @@ index 0000000..f6447b9
 + *   <div class="alert alert-info builder-notice">…</div>
 + * Joget gives them no close button and may insert them after page load. Hidden by default under
 + * html.joget-skin (builder.css, only on pages with #builderToolbar), shown again from the
-+ * "Joget Skin ▾" menu item #jskin-notice-btn; clicking it again hides them.
++ * "Skin ▾" menu item #jskin-notice-btn; clicking it again hides them.
 + * State: localStorage.jogetSkinNotice ("1" shown; anything else or missing = hidden).
 + * The menu item only exists while at least one banner is on the page.
 + * Active only while <html> has class "joget-skin"; with the skin off nothing is changed.

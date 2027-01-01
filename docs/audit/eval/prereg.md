@@ -28,7 +28,7 @@ The README's "For agents" section points at `docs/` and `tests/README.md`, which
 
 ## Task
 
-- **T1, always run:** add a hide/show toggle for Joget's information banner (`.alert.alert-info.builder-notice`) to the "Joget Skin ▾" menu, persisted in `localStorage.jogetSkinNotice`. Prompt: `t1.prompt.txt`. It fixes the selector, the menu item id, the storage key and the behaviour, and says nothing about repo conventions. The banner is a task-defined element; it is exercised only on the local fixture.
+- **T1, always run:** add a hide/show toggle for Joget's information banner (`.alert.alert-info.builder-notice`) to the "Skin ▾" menu, persisted in `localStorage.jogetSkinNotice`. Prompt: `t1.prompt.txt`. It fixes the selector, the menu item id, the storage key and the behaviour, and says nothing about repo conventions. The banner is a task-defined element; it is exercised only on the local fixture.
 - **T2, only if T1 is inconclusive:** not run in this phase. If needed, it is registered (prompt and probes committed) before any T2 run.
 
 ## Runs

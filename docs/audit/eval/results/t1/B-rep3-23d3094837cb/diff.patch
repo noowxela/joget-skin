@@ -41,7 +41,7 @@ index 0000000..1d95725
 + * Joget Skin — hide / show Joget's information banner (v1.4.6).
 + * Seen on builder pages: <div class="alert alert-info builder-notice">…</div> (may be several, and
 + * Joget can insert them after load). No close button. Hidden by default under html.joget-skin
-+ * (builder.css, only on pages with #builderToolbar), shown again from the "Joget Skin ▾" menu
++ * (builder.css, only on pages with #builderToolbar), shown again from the "Skin ▾" menu
 + * (#jskin-notice-btn). The item only exists while at least one banner is on the page.
 + * State: localStorage.jogetSkinNotice ("1" shown; anything else / missing hidden).
 + * Active only while <html> has class "joget-skin".

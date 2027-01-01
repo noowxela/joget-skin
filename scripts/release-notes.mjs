@@ -25,7 +25,7 @@ export function normalizeVersion(v) {
 
 export function installNote(version, { repo = DEFAULT_REPO } = {}) {
   const v = normalizeVersion(version);
-  return `Signed self-hosted build of Joget Skin v${v}. Install the .xpi once (\`about:addons\` → Install Add-on From File); later versions update automatically. See [docs/15-auto-update.md](${repo}/blob/main/docs/15-auto-update.md).`;
+  return `Signed self-hosted build of Skin for Joget DX v${v}. Install the .xpi once (\`about:addons\` → Install Add-on From File); later versions update automatically. See [docs/15-auto-update.md](${repo}/blob/main/docs/15-auto-update.md).`;
 }
 
 /** Raw markdown body of one version in CHANGELOG.md, or null if absent. */

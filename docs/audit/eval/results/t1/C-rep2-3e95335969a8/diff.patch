@@ -41,7 +41,7 @@ index 0000000..b409894
 + * Joget Skin — hide / show Joget's blue information banner.
 + *   <div class="alert alert-info builder-notice">…</div>   (may be several, may appear after load)
 + * Hidden by default under html.joget-skin (builder.css, only on pages with #builderToolbar);
-+ * the "Joget Skin ▾" menu item #jskin-notice-btn shows / hides them again.
++ * the "Skin ▾" menu item #jskin-notice-btn shows / hides them again.
 + * State: localStorage.jogetSkinNotice ("1" shown; anything else or missing = hidden).
 + * The menu item only exists while the skin is on and at least one banner is on the page.
 + */

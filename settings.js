@@ -59,7 +59,7 @@
     if (slot) slot.append(about);
     about.querySelector("h2").hidden = current === "about";
     I18n.set($("page-title"), "title_" + current);
-    document.title = t("title_" + current) + " — Joget Skin";
+    document.title = t("title_" + current) + " — Skin for Joget DX";
     if (replace) {
       const url = new URL(location.href);
       url.searchParams.set("section", current);
@@ -286,8 +286,10 @@
 
   I18n.subscribe(() => {
     const current = sections.find((s) => !s.hidden);
-    if (current) document.title = t("title_" + current.id.slice("section-".length)) + " — Joget Skin";
+    if (current) document.title = t("title_" + current.id.slice("section-".length)) + " — Skin for Joget DX";
   });
   showSection(new URLSearchParams(location.search).get("section"), false);
-  checkForUpdate(true);
+  if (!IS_CWS) {
+    checkForUpdate(true); // Chrome Web Store installs are updated by Chrome (IS_CWS in popup.js)
+  }
 })();

@@ -86,6 +86,12 @@ test("all runtime files exist", () => {
   assert.ok(!runtimeFiles(m).some((f) => /^(docs|tests|scripts|screenshots)\//.test(f)));
 });
 
+test("fits Chrome Web Store limits (description <= 132, name <= 75, no update_url)", () => {
+  assert.ok(m.description.length <= 132, "description is " + m.description.length + " chars");
+  assert.ok(m.name.length <= 75, "name is " + m.name.length + " chars");
+  assert.equal(m.update_url, undefined);
+});
+
 if (failed) {
   console.log(failed + " failed");
   process.exit(1);

@@ -5,7 +5,7 @@
  *   <div class="alert alert-warning error updateplugin">…</div>    (plugins to update)
  * Joget gives them no close button. Like canvasctl.js: hidden by default under html.joget-skin
  * (builder.css, only on pages that have #builderToolbar, so pages without the menu keep them),
- * shown again from the "Joget Skin ▾" menu, and a × on each banner hides them again.
+ * shown again from the "Skin ▾" menu, and a × on each banner hides them again.
  * State: localStorage.jogetSkinPluginAlerts ("1" shown / "0" or missing hidden).
  * The menu item only exists while at least one banner is on the page.
  * Active only while <html> has class "joget-skin".

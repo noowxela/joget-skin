@@ -201,8 +201,8 @@ export function renderIndex(doc, opts = {}) {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Joget Skin — 给 Joget DX 9 用的 Firefox 扩展</title>
-  <meta name="description" content="Joget Skin 的安装说明、自动更新方式和更新日志。">
+  <title>Skin for Joget DX — 给 Joget DX 9 用的 Firefox 扩展</title>
+  <meta name="description" content="Skin for Joget DX 的安装说明、自动更新方式和更新日志。">
   <style>
     :root {
       color-scheme: light dark;
@@ -421,7 +421,7 @@ export function renderIndex(doc, opts = {}) {
 <body>
   <main>
     <p class="eyebrow">Firefox 扩展 · Joget DX 9</p>
-    <h1>Joget Skin</h1>
+    <h1>Skin for Joget DX</h1>
     <p class="lead">给 Joget DX 9 用的个人扩展：整理 Builder 和 userview 界面，并加上一些好用的工具。不在 AMO 公开目录上架，用签过名的 xpi 自己分发。</p>
     <p class="actions">
       <a class="btn" href="${escapeHtml(download)}">下载 ${escapeHtml(latest)} 签名包（.xpi）</a>
@@ -468,10 +468,10 @@ export function renderChangelogPage(doc, opts = {}) {
   // Same document with a short header that points home — useful permalink.
   const html = renderIndex(doc, opts);
   return html
-    .replace("<title>Joget Skin — 给 Joget DX 9 用的 Firefox 扩展</title>", "<title>Joget Skin 更新日志</title>")
+    .replace("<title>Skin for Joget DX — 给 Joget DX 9 用的 Firefox 扩展</title>", "<title>Skin for Joget DX 更新日志</title>")
     .replace(
-      '    <p class="eyebrow">Firefox 扩展 · Joget DX 9</p>\n    <h1>Joget Skin</h1>',
-      '    <p class="eyebrow"><a href="./">Joget Skin</a> · 更新日志</p>\n    <h1>更新日志</h1>',
+      '    <p class="eyebrow">Firefox 扩展 · Joget DX 9</p>\n    <h1>Skin for Joget DX</h1>',
+      '    <p class="eyebrow"><a href="./">Skin for Joget DX</a> · 更新日志</p>\n    <h1>更新日志</h1>',
     );
 }
 

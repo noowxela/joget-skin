@@ -61,7 +61,7 @@ test("extractVersionBody returns the body without the version heading", () => {
 test("buildReleaseNotes appends the install note after a --- separator", () => {
   const notes = buildReleaseNotes(SAMPLE, "1.4.2");
   assert(notes.includes("- 新功能\n"), notes);
-  assert(notes.includes("\n\n---\n\nSigned self-hosted build of Joget Skin v1.4.2."), notes);
+  assert(notes.includes("\n\n---\n\nSigned self-hosted build of Skin for Joget DX v1.4.2."), notes);
   assert(notes.includes("(\`about:addons\` → Install Add-on From File)"), notes);
   assert(notes.includes("[docs/15-auto-update.md](https://github.com/noowxela/joget-skin/blob/main/docs/15-auto-update.md)"), notes);
   assert(notes.endsWith("\n"), "trailing newline");
@@ -80,7 +80,7 @@ test("CLI writes a notes file; repo CHANGELOG.md has a body for every released v
   assert(ok.status === 0, ok.stderr);
   const notes = fs.readFileSync(out, "utf8");
   assert(notes.includes("Service Worker"), notes.slice(0, 200));
-  assert(notes.includes("Signed self-hosted build of Joget Skin v1.4.7."), "install note");
+  assert(notes.includes("Signed self-hosted build of Skin for Joget DX v1.4.7."), "install note");
   assert(!/^## /m.test(notes), "heading leaked");
   const missing = spawnSync(process.execPath, [SCRIPT, "0.0.1", "--changelog", path.join(ROOT, "CHANGELOG.md")], { encoding: "utf8" });
   assert(missing.status === 0 && missing.stdout === installNote("0.0.1") + "\n", missing.stdout + missing.stderr);

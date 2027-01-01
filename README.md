@@ -1,6 +1,8 @@
-# Joget Skin
+# Skin for Joget DX
 
-给 [Joget](https://www.joget.org/) DX 9 用的 Firefox 扩展（个人项目）：整理 Builder / userview 界面、可选 Indigo 主题、保存提示音，以及 Process Builder 的单流程导出/导入、Userview Builder 的 UI 导出/导入，并默认收起 Process Builder 右下角的 Canvas Controls。这些操作收在工具栏的「Joget Skin」菜单里。
+（原名 Joget Skin；仓库名、gecko id `joget-skin@alexwoon` 和设置都没变。非官方的个人项目，与 Joget Inc. 无关。）
+
+给 [Joget](https://www.joget.org/) DX 9 用的 Firefox 扩展（个人项目）：整理 Builder / userview 界面、可选 Indigo 主题、保存提示音，以及 Process Builder 的单流程导出/导入、Userview Builder 的 UI 导出/导入，并默认收起 Process Builder 右下角的 Canvas Controls。这些操作收在 Builder 工具栏的「Skin ▾」菜单里。
 
 - Firefox 142+，gecko id `joget-skin@alexwoon`
 - 不在 AMO 公开目录上架。签名包以 unlisted 方式分发，用 Firefox 自托管更新（见 [docs/15-auto-update.md](docs/15-auto-update.md)）
@@ -56,3 +58,7 @@ This repo keeps agent notes here instead of `AGENTS.md` (see "Never" above).
 | The extension passes `web-ext lint`. | `npm run lint` in `.github/workflows/ci.yml` |
 | The Chrome build contains every file its manifest references, drops `browser_specific_settings` and `css_origin`, and has the same version. | `npm run build:chrome` + `node scripts/check-chrome-build.mjs` in `.github/workflows/ci.yml` |
 | Changes to content scripts or the toolbar menu are proven in real Firefox with evidence. | `.cursor/skills/verify-joget-skin/SKILL.md` |
+
+## 许可证
+
+[MIT](LICENSE)
