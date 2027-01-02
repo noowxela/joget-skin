@@ -21,6 +21,7 @@ for (const f of Object.values(m.icons ?? {})) refs.add(f);
 if (m.background?.service_worker) refs.add(m.background.service_worker);
 for (const f of refs) if (!fs.existsSync(path.join(OUT, f))) problems.push(`dist/chrome/${f} is referenced by the Chrome manifest but missing`);
 if (m.browser_specific_settings) problems.push('Chrome manifest still has browser_specific_settings');
+if (m.update_url) problems.push('unpacked Chrome manifest must not have update_url (that belongs only in the policy .crx)');
 for (const cs of m.content_scripts ?? []) if ('css_origin' in cs) problems.push('Chrome manifest still has css_origin');
 if (m.version !== src.version) problems.push(`Chrome manifest version ${m.version} != manifest.json ${src.version}`);
 if (problems.length) {

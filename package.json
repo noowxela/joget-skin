@@ -1,6 +1,6 @@
 {
   "name": "joget-skin",
-  "version": "1.4.10",
+  "version": "1.4.11",
   "private": true,
   "engines": {
     "node": ">=24"
@@ -9,7 +9,7 @@
   "scripts": {
     "test": "node --test \"tests/*.test.mjs\"",
     "test:e2e": "node tests/run.mjs",
-    "lint": "web-ext lint --self-hosted --source-dir . --ignore-files \"screenshots/**\" \"joget-skin-shots/**\" \"themes/v1.1-indigo/**\" \"*.zip\" \"node_modules/**\" \"dist/**\" \"savechime-page.js\" \"sign.sh\" \"release.sh\" \"scripts/**\" \"docs/**\" \"tests/**\" \"package.json\" \".env.example\" \"README.md\" \"CHANGELOG.md\" \"store/**\"",
+    "lint": "web-ext lint --self-hosted --source-dir . --ignore-files \"screenshots/**\" \"joget-skin-shots/**\" \"themes/v1.1-indigo/**\" \"*.zip\" \"node_modules/**\" \"dist/**\" \"savechime-page.js\" \"sign.sh\" \"release.sh\" \"scripts/**\" \"docs/**\" \"tests/**\" \"package.json\" \".env.example\" \"README.md\" \"CHANGELOG.md\" \"store/**\" \"*.pem\" \"*.crx\"",
     "sign": "bash ./sign.sh",
     "build:chrome": "node scripts/build-chrome.mjs",
     "postinstall": "node scripts/patch-domutils.mjs"

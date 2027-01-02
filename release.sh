@@ -157,6 +157,10 @@ XPI_LINK="https://github.com/${OWNER}/${NAME}/releases/download/v${TARGET}/${XPI
 node scripts/build-chrome-release.mjs
 CHROME_ZIP="web-ext-artifacts/joget-skin-chrome.zip"
 [ -f "$CHROME_ZIP" ] || die "build-chrome-release.mjs did not produce $CHROME_ZIP"
+# Unpacked / Mac-updater installs must keep the in-extension update row.
+if unzip -p "$CHROME_ZIP" manifest.json | grep -q '"update_url"'; then
+  die "$CHROME_ZIP must not contain update_url (that belongs only in the policy .crx)"
+fi
 
 SIGNED_XPI=""
 
@@ -185,6 +189,27 @@ else
   cp "$found" "web-ext-artifacts/${XPI_NAME}"
   SIGNED_XPI="web-ext-artifacts/${XPI_NAME}"
   log "signed xpi: $found → $SIGNED_XPI"
+fi
+
+# Self-hosted Chrome build for policy installs (docs/19-chrome.md). Only when the signing key exists;
+# the key lives outside the repo and is never published.
+CRX_KEY="${CHROME_CRX_KEY:-$HOME/.config/joget-skin/chrome-crx-key.pem}"
+CRX_FILE=""
+if [ -f "$CRX_KEY" ]; then
+  node scripts/build-crx.mjs --key "$CRX_KEY"
+  CRX_FILE="web-ext-artifacts/joget-skin-chrome-${TARGET}.crx"
+  [ -f "$CRX_FILE" ] || die "build-crx.mjs did not produce $CRX_FILE"
+  [ -f web-ext-artifacts/chrome-updates.xml ] || die "build-crx.mjs did not produce web-ext-artifacts/chrome-updates.xml"
+  log "self-hosted Chrome build: $CRX_FILE"
+  # build-crx.mjs rebuilds dist/chrome; the unpacked tree and zip must stay without update_url.
+  if grep -q '"update_url"' dist/chrome/manifest.json; then
+    die "dist/chrome/manifest.json must not contain update_url after building the .crx"
+  fi
+  if unzip -p "$CHROME_ZIP" manifest.json | grep -q '"update_url"'; then
+    die "$CHROME_ZIP must not contain update_url after building the .crx"
+  fi
+else
+  warn "no Chrome signing key at $CRX_KEY; skipping the self-hosted .crx (see docs/19-chrome.md)"
 fi
 
 WORKDIR="$(mktemp -d "${TMPDIR:-/tmp}/joget-skin-release.XXXXXX")"
@@ -230,7 +255,7 @@ if [ "$DRY_RUN" -eq 1 ]; then
   cp "$WORKDIR/site/index.html" web-ext-artifacts/index.dry-run.html
   cp "$WORKDIR/site/changelog.html" web-ext-artifacts/changelog.dry-run.html
   log "dry-run: wrote web-ext-artifacts/updates.dry-run.json, index.dry-run.html, changelog.dry-run.html"
-  log "dry-run: would create GitHub release v$TARGET with $XPI_NAME and $(basename "$CHROME_ZIP")"
+  log "dry-run: would create GitHub release v$TARGET with $XPI_NAME and $(basename "$CHROME_ZIP")${CRX_FILE:+ and $(basename "$CRX_FILE")}"
   log "dry-run: would publish updates.json and the changelog page to $REMOTE $PAGES_BRANCH"
   log "dry-run: would git push $REMOTE HEAD and tag v$TARGET"
   log "dry-run complete for v$TARGET"
@@ -246,11 +271,15 @@ git remote get-url "$REMOTE" >/dev/null 2>&1 || die "no git remote named $REMOTE
 git push "$REMOTE" HEAD
 git push "$REMOTE" "v$TARGET"
 
+ASSETS=("$SIGNED_XPI" "$CHROME_ZIP")
+if [ -n "$CRX_FILE" ]; then
+  ASSETS+=("$CRX_FILE")
+fi
 if gh release view "v$TARGET" --repo "${OWNER}/${NAME}" >/dev/null 2>&1; then
-  warn "release v$TARGET already exists; uploading $XPI_NAME"
-  gh release upload "v$TARGET" "$SIGNED_XPI" "$CHROME_ZIP" --repo "${OWNER}/${NAME}" --clobber
+  warn "release v$TARGET already exists; uploading ${ASSETS[*]}"
+  gh release upload "v$TARGET" "${ASSETS[@]}" --repo "${OWNER}/${NAME}" --clobber
 else
-  gh release create "v$TARGET" "$SIGNED_XPI" "$CHROME_ZIP" \
+  gh release create "v$TARGET" "${ASSETS[@]}" \
     --repo "${OWNER}/${NAME}" \
     --title "Skin for Joget DX v$TARGET" \
     --notes-file "$NOTES_FILE"
@@ -278,6 +307,11 @@ cp "$WORKDIR/site/index.html" "$PAGES_DIR/index.html"
 cp "$WORKDIR/site/changelog.html" "$PAGES_DIR/changelog.html"
 
 git -C "$PAGES_DIR" add -- "$UPDATE_PATH" index.html changelog.html
+# Only after the .crx is on the release: Chrome downloads it as soon as it sees the new version.
+if [ -n "$CRX_FILE" ]; then
+  cp web-ext-artifacts/chrome-updates.xml "$PAGES_DIR/chrome-updates.xml"
+  git -C "$PAGES_DIR" add -- chrome-updates.xml
+fi
 if git -C "$PAGES_DIR" diff --cached --quiet; then
   log "gh-pages already up to date"
 else

@@ -289,7 +289,7 @@
     if (current) document.title = t("title_" + current.id.slice("section-".length)) + " — Skin for Joget DX";
   });
   showSection(new URLSearchParams(location.search).get("section"), false);
-  if (!IS_CWS) {
-    checkForUpdate(true); // Chrome Web Store installs are updated by Chrome (IS_CWS in popup.js)
+  if (!CHROME_UPDATES_ITSELF) {
+    checkForUpdate(true); // Chrome updates store / policy installs itself (CHROME_UPDATES_ITSELF in popup.js)
   }
 })();

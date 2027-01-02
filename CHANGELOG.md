@@ -4,6 +4,12 @@ Joget Skin 的用户可见变更，按版本从新到旧排列。日期为马来
 
 1.4.1 起可在 [GitHub Pages](https://noowxela.github.io/joget-skin/) 查看本页，也可直接阅读仓库里的这份文件。
 
+## 1.4.11 — 2027-01-02
+
+### 新增
+- **Chrome 自托管版（给公司电脑用）**：`release.sh` 会多打一个签名的 `.crx` 放到 GitHub Releases，并在 GitHub Pages 发布 `chrome-updates.xml`。公司 IT 用 `ExtensionInstallForcelist` 策略安装后，Chrome / Edge 会自动更新，不用上架商店。签名私钥放在仓库外（默认 `~/.config/joget-skin/chrome-crx-key.pem`），没有私钥时跳过这一步。设置方法见 docs/19-chrome.md。
+- 策略安装的版本和商店版一样，弹窗和设置页不显示「检查更新」。解压安装（含 Mac 双击更新用的 `joget-skin-chrome.zip`）不带 `update_url`，仍显示「检查更新」。
+
 ## 1.4.10 — 2027-01-02
 
 ### 新增
