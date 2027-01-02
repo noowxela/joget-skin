@@ -153,6 +153,11 @@ fi
 
 XPI_NAME="joget-skin-${TARGET}.xpi"
 XPI_LINK="https://github.com/${OWNER}/${NAME}/releases/download/v${TARGET}/${XPI_NAME}"
+# Chrome (unpacked) asset with the Mac updater, fixed name for releases/latest/download (docs/19-chrome.md)
+node scripts/build-chrome-release.mjs
+CHROME_ZIP="web-ext-artifacts/joget-skin-chrome.zip"
+[ -f "$CHROME_ZIP" ] || die "build-chrome-release.mjs did not produce $CHROME_ZIP"
+
 SIGNED_XPI=""
 
 if [ "$DRY_RUN" -eq 1 ]; then
@@ -239,7 +244,7 @@ if [ "$DRY_RUN" -eq 1 ]; then
   cp "$WORKDIR/site/index.html" web-ext-artifacts/index.dry-run.html
   cp "$WORKDIR/site/changelog.html" web-ext-artifacts/changelog.dry-run.html
   log "dry-run: wrote web-ext-artifacts/updates.dry-run.json, index.dry-run.html, changelog.dry-run.html"
-  log "dry-run: would create GitHub release v$TARGET with $XPI_NAME${CRX_FILE:+ and $(basename "$CRX_FILE")}"
+  log "dry-run: would create GitHub release v$TARGET with $XPI_NAME and $(basename "$CHROME_ZIP")${CRX_FILE:+ and $(basename "$CRX_FILE")}"
   log "dry-run: would publish updates.json and the changelog page to $REMOTE $PAGES_BRANCH"
   log "dry-run: would git push $REMOTE HEAD and tag v$TARGET"
   log "dry-run complete for v$TARGET"
@@ -255,7 +260,7 @@ git remote get-url "$REMOTE" >/dev/null 2>&1 || die "no git remote named $REMOTE
 git push "$REMOTE" HEAD
 git push "$REMOTE" "v$TARGET"
 
-ASSETS=("$SIGNED_XPI")
+ASSETS=("$SIGNED_XPI" "$CHROME_ZIP")
 if [ -n "$CRX_FILE" ]; then
   ASSETS+=("$CRX_FILE")
 fi

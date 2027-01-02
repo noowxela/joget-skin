@@ -79,6 +79,27 @@ node tests/chrome-build.test.mjs
 
 截法：Chrome 按 F12 → 切换设备工具栏（Ctrl+Shift+M）→ 尺寸选 Responsive、填 1280 × 800 → ⋮ 菜单 →「Capture screenshot」。截图前把客户名、真实数据等敏感内容换掉或换一个测试 app。
 
+## Mac：双击更新（不上架商店、电脑不受管理时）
+
+解压安装的版本 Chrome 不会自己更新，↻ 也只是重新读取文件夹里的文件。为了不用每次都下载、解压，每个 Release 都带一个固定名字的 `joget-skin-chrome.zip`（`scripts/build-chrome-release.mjs` 生成，`release.sh` 上传）：里面是解压安装用的 Chrome 版，再加一个 `Update Skin for Joget DX.command`（源文件是 `scripts/chrome-updater-mac.command`）。名字里没有版本号，所以脚本总是能从 `releases/latest/download/joget-skin-chrome.zip` 拿到最新版。这个包和解压用的 `dist/chrome` 一样，**没有** `update_url`，所以弹窗和设置页仍显示「检查更新」；自托管的 `update_url` 只写进策略安装用的 `.crx`。
+
+### 第一次安装
+1. 从 [Releases](https://github.com/noowxela/joget-skin/releases/latest) 下载 `joget-skin-chrome.zip`，解压到一个以后不会删、不会移动的地方，比如「文稿」里的 `Skin for Joget DX` 文件夹。
+2. Chrome 打开 `chrome://extensions` → 右上角开「开发者模式」→「加载已解压的扩展程序」→ 选这个文件夹（里面直接有 `manifest.json` 的那一层）。
+3. **第一次**双击 `Update Skin for Joget DX.command` 时，macOS 可能会说「无法验证开发者」，因为它是从网上下载的。到「系统设置 → 隐私与安全性」，在下面找到这个文件，点「仍要打开」。之后再双击就不会问了（脚本自己下载的文件不带这个标记）。
+
+### 以后更新
+1. 双击文件夹里的 `Update Skin for Joget DX.command`。它会打开「终端」，显示当前版本和最新版本。
+2. 显示「已从 x 更新到 y」后，到 `chrome://extensions`，在 Skin for Joget DX 上点 ↻。扩展里的设置会保留（扩展 ID 跟着文件夹路径，路径没变）。
+
+### 脚本做了什么
+- 只在它所在的文件夹里有本扩展的 `manifest.json` 时才动手（名字是 Skin for Joget DX 或旧名 Joget Skin），否则什么都不改。
+- 用 `curl` 下载、`unzip` 解压到文件夹旁边的临时文件夹，检查里面确实是本扩展，再比较版本；一样就不动。
+- 两次改名完成替换：旧文件夹先移开，新文件夹放进原来的位置，成功后才删旧的；第二步失败就把旧的放回去。所以不会留下一半新一半旧的文件夹。文件夹里自己加的文件会被清掉。
+- 只用 macOS 自带的 `curl`、`unzip`、`mv`，不需要装别的东西。测试时可以用 `SKIN_UPDATE_URL` 指定别的下载地址。
+
+上架 Chrome Web Store 用的包还是 `npm run build:chrome` 生成的 `joget-skin-chrome-<ver>.zip`，里面没有这个脚本。
+
 ## 公司电脑：用策略安装自托管版（不上架商店）
 
 不想上架 Chrome Web Store、电脑又由公司 IT 管理时，可以自己托管：`release.sh` 把签名的 `.crx` 放到 GitHub Releases，把 `chrome-updates.xml` 放到 GitHub Pages；IT 用 `ExtensionInstallForcelist` 策略指向它，Chrome / Edge 就会安装并自动更新。
@@ -109,4 +130,5 @@ node tests/chrome-build.test.mjs
 - 策略版的扩展 ID 和解压版不同，所以在扩展里存的设置（皮肤开关、主题、提示音、快捷键）要重新设；存在 Joget 网站 localStorage 里的选择（Canvas Controls、插件提示）不受影响。装好策略版后，记得在 `chrome://extensions` 删掉解压安装的那份，免得两份同时运行（见 [05](05-composer.md)）。
 - 签名格式是 CRX3，由 `scripts/build-crx.mjs` 用 Node 自带的 crypto 生成，`tests/crx.test.mjs` 会检查格式和签名。和 Chrome 自带的 `--pack-extension` 用同一把私钥打出来的包比对过：头部结构、公钥、扩展 ID 都一样，签名都有效。
 - 不要把 `chrome-updates.xml` 和 `.crx` 分开发布：Chrome 看到新版本号就会去下载 `.crx`，所以 `release.sh` 先上传 Release 再推送 Pages。
+- `update_url` 只写进签名 `.crx` 里的那份 manifest，不会写进 `dist/chrome` 或 `joget-skin-chrome.zip`。解压安装（含 Mac 双击更新）继续显示「检查更新」。
 
