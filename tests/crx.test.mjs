@@ -1,7 +1,14 @@
 // node tests/crx.test.mjs — CRX3 packing and chrome-updates.xml (scripts/build-crx.mjs). No browser needed.
 import assert from "node:assert/strict";
 import crypto from "node:crypto";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import { buildCrx, extensionId, publicKeyDer, updateXml } from "../scripts/build-crx.mjs";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 let failed = 0;
 function test(name, fn) {
@@ -84,6 +91,42 @@ test("update manifest names the app, version, codebase and minimum Chrome", () =
   assert.match(xml, /<gupdate xmlns='http:\/\/www\.google\.com\/update2\/response' protocol='2\.0'>/);
   assert.match(xml, /<app appid='abcdefghijklmnopabcdefghijklmnop'>/);
   assert.match(xml, /codebase='https:\/\/x\/y\.crx\?a=1&amp;b=2' version='1\.4\.10' prodversionmin='111'/);
+});
+
+test("policy .crx carries update_url; unpacked dist/chrome and joget-skin-chrome.zip do not", () => {
+  const keyDir = fs.mkdtempSync(path.join(os.tmpdir(), "joget-skin-crx-key-"));
+  const keyPath = path.join(keyDir, "test.pem");
+  fs.writeFileSync(keyPath, pem, { mode: 0o600 });
+  try {
+    execFileSync(process.execPath, [path.join(root, "scripts", "build-chrome-release.mjs")], { cwd: root, stdio: "pipe" });
+    const unpacked = JSON.parse(fs.readFileSync(path.join(root, "dist", "chrome", "manifest.json"), "utf8"));
+    assert.equal(unpacked.update_url, undefined, "dist/chrome must not have update_url");
+    const zipManifest = JSON.parse(execFileSync("unzip", ["-p", path.join(root, "web-ext-artifacts", "joget-skin-chrome.zip"), "manifest.json"], { encoding: "utf8" }));
+    assert.equal(zipManifest.update_url, undefined, "joget-skin-chrome.zip must not have update_url");
+
+    execFileSync(process.execPath, [path.join(root, "scripts", "build-crx.mjs"), "--key", keyPath], { cwd: root, stdio: "pipe" });
+    const afterCrx = JSON.parse(fs.readFileSync(path.join(root, "dist", "chrome", "manifest.json"), "utf8"));
+    assert.equal(afterCrx.update_url, undefined, "building the .crx must not write update_url into dist/chrome");
+    const zipAfter = JSON.parse(execFileSync("unzip", ["-p", path.join(root, "web-ext-artifacts", "joget-skin-chrome.zip"), "manifest.json"], { encoding: "utf8" }));
+    assert.equal(zipAfter.update_url, undefined, "building the .crx must not rewrite the unpacked zip");
+
+    const version = afterCrx.version;
+    const crxPath = path.join(root, "web-ext-artifacts", `joget-skin-chrome-${version}.crx`);
+    const crxBuf = fs.readFileSync(crxPath);
+    const headerLen = crxBuf.readUInt32LE(8);
+    const zipBuf = crxBuf.subarray(12 + headerLen);
+    const extractDir = fs.mkdtempSync(path.join(os.tmpdir(), "joget-skin-crx-extract-"));
+    try {
+      const zipPath = path.join(extractDir, "ext.zip");
+      fs.writeFileSync(zipPath, zipBuf);
+      const packed = JSON.parse(execFileSync("unzip", ["-p", zipPath, "manifest.json"], { encoding: "utf8" }));
+      assert.equal(packed.update_url, "https://noowxela.github.io/joget-skin/chrome-updates.xml");
+    } finally {
+      fs.rmSync(extractDir, { recursive: true, force: true });
+    }
+  } finally {
+    fs.rmSync(keyDir, { recursive: true, force: true });
+  }
 });
 
 if (failed) {

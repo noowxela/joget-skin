@@ -30,7 +30,11 @@ try {
   fs.mkdirSync(path.dirname(out), { recursive: true });
   fs.rmSync(out, { force: true });
   execFileSync("zip", ["-q", "-r", "-X", out, "."], { cwd: stage, stdio: "inherit" });
-  const v = JSON.parse(fs.readFileSync(path.join(stage, "manifest.json"), "utf8")).version;
+  const packed = JSON.parse(fs.readFileSync(path.join(stage, "manifest.json"), "utf8"));
+  if (packed.update_url) {
+    throw new Error(`${ASSET} must not contain update_url; that field belongs only in the policy-installed .crx`);
+  }
+  const v = packed.version;
   console.log(`built web-ext-artifacts/${ASSET} (v${v}, with "${UPDATER}")`);
 } finally {
   fs.rmSync(tmp, { recursive: true, force: true });

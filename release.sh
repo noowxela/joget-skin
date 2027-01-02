@@ -157,6 +157,10 @@ XPI_LINK="https://github.com/${OWNER}/${NAME}/releases/download/v${TARGET}/${XPI
 node scripts/build-chrome-release.mjs
 CHROME_ZIP="web-ext-artifacts/joget-skin-chrome.zip"
 [ -f "$CHROME_ZIP" ] || die "build-chrome-release.mjs did not produce $CHROME_ZIP"
+# Unpacked / Mac-updater installs must keep the in-extension update row.
+if unzip -p "$CHROME_ZIP" manifest.json | grep -q '"update_url"'; then
+  die "$CHROME_ZIP must not contain update_url (that belongs only in the policy .crx)"
+fi
 
 SIGNED_XPI=""
 
@@ -197,6 +201,13 @@ if [ -f "$CRX_KEY" ]; then
   [ -f "$CRX_FILE" ] || die "build-crx.mjs did not produce $CRX_FILE"
   [ -f web-ext-artifacts/chrome-updates.xml ] || die "build-crx.mjs did not produce web-ext-artifacts/chrome-updates.xml"
   log "self-hosted Chrome build: $CRX_FILE"
+  # build-crx.mjs rebuilds dist/chrome; the unpacked tree and zip must stay without update_url.
+  if grep -q '"update_url"' dist/chrome/manifest.json; then
+    die "dist/chrome/manifest.json must not contain update_url after building the .crx"
+  fi
+  if unzip -p "$CHROME_ZIP" manifest.json | grep -q '"update_url"'; then
+    die "$CHROME_ZIP must not contain update_url after building the .crx"
+  fi
 else
   warn "no Chrome signing key at $CRX_KEY; skipping the self-hosted .crx (see docs/19-chrome.md)"
 fi
