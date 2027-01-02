@@ -37,7 +37,7 @@ node scripts/sign-webext.mjs \
   "screenshots/**" "joget-skin-shots/**" "themes/v1.1-indigo/**" "*.zip" "node_modules/**" "dist/**" "savechime-page.js" \
                  "sign.sh" "release.sh" "scripts/**" "docs/**" "tests/**" "README.md" \
                  "CHANGELOG.md" "package.json" "package-lock.json" ".env" ".env.example" ".gitignore" \
-                 "AGENTS.md" ".amo-upload-uuid" ".nvmrc" ".github/**" || sign_status=$?
+                 "AGENTS.md" ".amo-upload-uuid" ".nvmrc" ".github/**" "store/**" "*.pem" "*.crx" || sign_status=$?
 
 if [ "$sign_status" -ne 0 ]; then
   echo "Signing failed; checking whether AMO already has a signed XPI for this version." >&2

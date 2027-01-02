@@ -4,6 +4,14 @@ Joget Skin 的用户可见变更，按版本从新到旧排列。日期为马来
 
 1.4.1 起可在 [GitHub Pages](https://noowxela.github.io/joget-skin/) 查看本页，也可直接阅读仓库里的这份文件。
 
+## 1.4.10 — 2027-01-02
+
+### 新增
+- **Chrome 版在 Mac 上双击就能更新**：每次发布时，GitHub Releases 会多一个 `joget-skin-chrome.zip`（解压安装用），里面带 `Update Skin for Joget DX.command`。以后更新只要双击它，再到 `chrome://extensions` 点 ↻。不用装 git 或 Node，也不用重新选文件夹。第一次安装和注意事项见 docs/19-chrome.md「Mac：双击更新」。
+
+### 修复
+- 签名 Firefox 版时不再把 `store/`（商店宣传图和文字）打进 xpi。
+
 ## 1.4.9 — 2026-12-31
 
 ### 改进

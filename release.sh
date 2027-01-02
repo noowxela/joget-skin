@@ -153,6 +153,11 @@ fi
 
 XPI_NAME="joget-skin-${TARGET}.xpi"
 XPI_LINK="https://github.com/${OWNER}/${NAME}/releases/download/v${TARGET}/${XPI_NAME}"
+# Chrome (unpacked) asset with the Mac updater, fixed name for releases/latest/download (docs/19-chrome.md)
+node scripts/build-chrome-release.mjs
+CHROME_ZIP="web-ext-artifacts/joget-skin-chrome.zip"
+[ -f "$CHROME_ZIP" ] || die "build-chrome-release.mjs did not produce $CHROME_ZIP"
+
 SIGNED_XPI=""
 
 if [ "$DRY_RUN" -eq 1 ]; then
@@ -225,7 +230,7 @@ if [ "$DRY_RUN" -eq 1 ]; then
   cp "$WORKDIR/site/index.html" web-ext-artifacts/index.dry-run.html
   cp "$WORKDIR/site/changelog.html" web-ext-artifacts/changelog.dry-run.html
   log "dry-run: wrote web-ext-artifacts/updates.dry-run.json, index.dry-run.html, changelog.dry-run.html"
-  log "dry-run: would create GitHub release v$TARGET with $XPI_NAME"
+  log "dry-run: would create GitHub release v$TARGET with $XPI_NAME and $(basename "$CHROME_ZIP")"
   log "dry-run: would publish updates.json and the changelog page to $REMOTE $PAGES_BRANCH"
   log "dry-run: would git push $REMOTE HEAD and tag v$TARGET"
   log "dry-run complete for v$TARGET"
@@ -243,11 +248,11 @@ git push "$REMOTE" "v$TARGET"
 
 if gh release view "v$TARGET" --repo "${OWNER}/${NAME}" >/dev/null 2>&1; then
   warn "release v$TARGET already exists; uploading $XPI_NAME"
-  gh release upload "v$TARGET" "$SIGNED_XPI" --repo "${OWNER}/${NAME}" --clobber
+  gh release upload "v$TARGET" "$SIGNED_XPI" "$CHROME_ZIP" --repo "${OWNER}/${NAME}" --clobber
 else
-  gh release create "v$TARGET" "$SIGNED_XPI" \
+  gh release create "v$TARGET" "$SIGNED_XPI" "$CHROME_ZIP" \
     --repo "${OWNER}/${NAME}" \
-    --title "Joget Skin v$TARGET" \
+    --title "Skin for Joget DX v$TARGET" \
     --notes-file "$NOTES_FILE"
 fi
 
