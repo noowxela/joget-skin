@@ -79,3 +79,24 @@ node tests/chrome-build.test.mjs
 
 截法：Chrome 按 F12 → 切换设备工具栏（Ctrl+Shift+M）→ 尺寸选 Responsive、填 1280 × 800 → ⋮ 菜单 →「Capture screenshot」。截图前把客户名、真实数据等敏感内容换掉或换一个测试 app。
 
+## Mac：双击更新（不上架商店、电脑不受管理时）
+
+解压安装的版本 Chrome 不会自己更新，↻ 也只是重新读取文件夹里的文件。为了不用每次都下载、解压，每个 Release 都带一个固定名字的 `joget-skin-chrome.zip`（`scripts/build-chrome-release.mjs` 生成，`release.sh` 上传）：里面是解压安装用的 Chrome 版，再加一个 `Update Skin for Joget DX.command`（源文件是 `scripts/chrome-updater-mac.command`）。名字里没有版本号，所以脚本总是能从 `releases/latest/download/joget-skin-chrome.zip` 拿到最新版。
+
+### 第一次安装
+1. 从 [Releases](https://github.com/noowxela/joget-skin/releases/latest) 下载 `joget-skin-chrome.zip`，解压到一个以后不会删、不会移动的地方，比如「文稿」里的 `Skin for Joget DX` 文件夹。
+2. Chrome 打开 `chrome://extensions` → 右上角开「开发者模式」→「加载已解压的扩展程序」→ 选这个文件夹（里面直接有 `manifest.json` 的那一层）。
+3. **第一次**双击 `Update Skin for Joget DX.command` 时，macOS 可能会说「无法验证开发者」，因为它是从网上下载的。到「系统设置 → 隐私与安全性」，在下面找到这个文件，点「仍要打开」。之后再双击就不会问了（脚本自己下载的文件不带这个标记）。
+
+### 以后更新
+1. 双击文件夹里的 `Update Skin for Joget DX.command`。它会打开「终端」，显示当前版本和最新版本。
+2. 显示「已从 x 更新到 y」后，到 `chrome://extensions`，在 Skin for Joget DX 上点 ↻。扩展里的设置会保留（扩展 ID 跟着文件夹路径，路径没变）。
+
+### 脚本做了什么
+- 只在它所在的文件夹里有本扩展的 `manifest.json` 时才动手（名字是 Skin for Joget DX 或旧名 Joget Skin），否则什么都不改。
+- 用 `curl` 下载、`unzip` 解压到文件夹旁边的临时文件夹，检查里面确实是本扩展，再比较版本；一样就不动。
+- 两次改名完成替换：旧文件夹先移开，新文件夹放进原来的位置，成功后才删旧的；第二步失败就把旧的放回去。所以不会留下一半新一半旧的文件夹。文件夹里自己加的文件会被清掉。
+- 只用 macOS 自带的 `curl`、`unzip`、`mv`，不需要装别的东西。测试时可以用 `SKIN_UPDATE_URL` 指定别的下载地址。
+
+上架 Chrome Web Store 用的包还是 `npm run build:chrome` 生成的 `joget-skin-chrome-<ver>.zip`，里面没有这个脚本。
+

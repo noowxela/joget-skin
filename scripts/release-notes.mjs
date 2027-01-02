@@ -25,7 +25,7 @@ export function normalizeVersion(v) {
 
 export function installNote(version, { repo = DEFAULT_REPO } = {}) {
   const v = normalizeVersion(version);
-  return `Signed self-hosted build of Skin for Joget DX v${v}. Install the .xpi once (\`about:addons\` → Install Add-on From File); later versions update automatically. See [docs/15-auto-update.md](${repo}/blob/main/docs/15-auto-update.md).`;
+  return `Signed self-hosted build of Skin for Joget DX v${v}. Install the .xpi once (\`about:addons\` → Install Add-on From File); later versions update automatically. See [docs/15-auto-update.md](${repo}/blob/main/docs/15-auto-update.md).\n\nChrome / Edge: download \`joget-skin-chrome.zip\`, unzip it to a folder you keep, then \`chrome://extensions\` → Developer mode → Load unpacked. On a Mac, later updates: double-click \`Update Skin for Joget DX.command\` in that folder, then reload (↻) the extension. See [docs/19-chrome.md](${repo}/blob/main/docs/19-chrome.md).`;
 }
 
 /** Raw markdown body of one version in CHANGELOG.md, or null if absent. */
